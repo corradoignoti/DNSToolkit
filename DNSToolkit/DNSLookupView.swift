@@ -21,6 +21,8 @@ struct DNSLookupView: View {
             TextField("Enter hostname", text: $hostname)
                 .textFieldStyle(RoundedBorderTextFieldStyle())
                 .padding()
+                .autocapitalization(.none)
+                .disableAutocorrection(true)
 
             Picker("Record Type", selection: $selectedRecordType) {
                 ForEach(recordTypes, id: \ .self) { Text($0) }

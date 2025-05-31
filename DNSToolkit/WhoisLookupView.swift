@@ -17,6 +17,8 @@ struct WhoisLookupView: View {
             TextField("Enter domain or IP", text: $query)
                 .textFieldStyle(RoundedBorderTextFieldStyle())
                 .padding()
+                .disableAutocorrection(true)
+                .autocapitalization(.none)
 
             Button("Lookup WHOIS") {
                 result = "Querying..."
