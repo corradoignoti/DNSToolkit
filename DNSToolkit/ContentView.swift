@@ -5,17 +5,21 @@
 //  Created by Corrado Ignoti on 31/05/25.
 //
 
+// ContentView.swift
 import SwiftUI
 
 struct ContentView: View {
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+        TabView {
+            DNSLookupView()
+                .tabItem {
+                    Label("DNS", systemImage: "network")
+                }
+            WhoisLookupView()
+                .tabItem {
+                    Label("WHOIS", systemImage: "magnifyingglass")
+                }
         }
-        .padding()
     }
 }
 
