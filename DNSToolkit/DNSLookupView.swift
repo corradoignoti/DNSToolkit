@@ -14,7 +14,7 @@ struct DNSLookupView: View {
     @State private var selectedRecordType = "A"
     @State private var result = ""
 
-    let recordTypes = ["A", "AAAA", "MX", "TXT"]
+    let recordTypes = ["A", "AAAA", "NS", "MX", "TXT"]
 
     var body: some View {
         VStack {
@@ -24,15 +24,14 @@ struct DNSLookupView: View {
                 .autocapitalization(.none)
                 .disableAutocorrection(true)
             
-            HStack{
+            VStack{
                 Text("Record Type:")
-                    .padding()
                 Picker("Record Type", selection: $selectedRecordType) {
                     ForEach(recordTypes, id: \ .self) { Text($0) }
                 }
                 .pickerStyle(SegmentedPickerStyle())
-                .padding()
             }
+            .padding(.bottom)
 
             Button("Lookup") {
                 result = "Querying..."
@@ -41,14 +40,14 @@ struct DNSLookupView: View {
             .padding()
             .background(Color("AppColorSet"))
             .foregroundStyle(.white)
-            .font(.system(size: 20, weight: Font.Weight.bold))
+            .font(.system(size: 15, weight: Font.Weight.bold))
             .clipShape(Capsule())
 
             ScrollView {
                 Text(result)
                     .padding()
-                    .font(.system(size: 25, design: .monospaced))
-                    .frame(width: 300)
+                    .font(.system(size: 20, design: .monospaced))
+                    .frame(width: 500)
             }
 
             Spacer()
@@ -65,6 +64,8 @@ struct DNSLookupView: View {
             case "CNAME":
                 output = DNSResolver.resolveCNAME(host: host)
             case "MX", "TXT":
+                output = DNSResolver.resolveViaDoH(host: host, type: type)
+            case "NS":
                 output = DNSResolver.resolveViaDoH(host: host, type: type)
             default:
                 output = "Unsupported record type."
