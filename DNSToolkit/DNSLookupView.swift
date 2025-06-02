@@ -67,38 +67,45 @@ struct DNSLookupView: View {
     }
 
     func resolveIPAddress(host: String, ipv6: Bool) -> String {
-        var hints = addrinfo(ai_flags: AI_CANONNAME, ai_family: ipv6 ? AF_INET6 : AF_INET, ai_socktype: SOCK_STREAM, ai_protocol: 0, ai_addrlen: 0, ai_canonname: nil, ai_addr: nil, ai_next: nil)
-        var info: UnsafeMutablePointer<addrinfo>?
-
-        let status = getaddrinfo(host, nil, &hints, &info)
-        guard status == 0, let firstInfo = info else {
-            return "Error: \(String(cString: gai_strerror(status)))"
-        }
-        defer { freeaddrinfo(info) }
-
-        var result = [String]()
-        var ptr = firstInfo
-        while ptr != nil {
-            if let sa = ptr.pointee.ai_addr {
-                var buffer = [CChar](repeating: 0, count: Int(NI_MAXHOST))
-                if getnameinfo(sa, socklen_t(sa.pointee.sa_len), &buffer, socklen_t(buffer.count), nil, 0, NI_NUMERICHOST) == 0 {
-                    result.append(String(cString: buffer))
-                }
-            }
-            ptr = ptr.pointee.ai_next
-        }
-
-        return result.isEmpty ? "No IP addresses found." : result.joined(separator: "\n")
+        let type = ipv6 ? "AAAA" : "A"
+        return resolveViaDoH(host: host, type: type)
     }
 
     func resolveCNAME(host: String) -> String {
-        let output = resolveViaDoH(host: host, type: "CNAME")
-        guard let cname = output.components(separatedBy: "\n").first(where: { $0.contains("CNAME") })?.split(separator: " ").last else {
-            return "No CNAME found."
+        let semaphore = DispatchSemaphore(value: 0)
+        var result = "Querying..."
+
+        let urlStr = "https://cloudflare-dns.com/dns-query?name=\(host)&type=CNAME"
+        guard let url = URL(string: urlStr) else {
+            return "Invalid URL"
         }
 
-        let resolved = resolveIPAddress(host: String(cname), ipv6: false)
-        return "CNAME: \(cname)\nResolved IP: \(resolved)"
+        var request = URLRequest(url: url)
+        request.setValue("application/dns-json", forHTTPHeaderField: "Accept")
+
+        let task = URLSession.shared.dataTask(with: request) { data, _, error in
+            defer { semaphore.signal() }
+
+            if let error = error {
+                result = "Error: \(error.localizedDescription)"
+                return
+            }
+
+            guard let data = data,
+                  let json = try? JSONSerialization.jsonObject(with: data, options: []) as? [String: Any],
+                  let answers = json["Answer"] as? [[String: Any]],
+                  let cnameTarget = answers.first?["data"] as? String else {
+                result = "No CNAME found."
+                return
+            }
+
+            let resolved = resolveIPAddress(host: cnameTarget, ipv6: false)
+            result = "CNAME: \(cnameTarget)\nResolved IP: \(resolved)"
+        }
+
+        task.resume()
+        semaphore.wait()
+        return result
     }
 
     func resolveViaDoH(host: String, type: String) -> String {
