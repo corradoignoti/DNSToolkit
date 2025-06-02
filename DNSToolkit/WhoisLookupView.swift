@@ -24,6 +24,11 @@ struct WhoisLookupView: View {
                 result = "Querying..."
                 whoisLookup(query: query)
             }
+            .padding()
+            .background(Color("AppColorSet"))
+            .foregroundStyle(.white)
+            .font(.system(size: 15, weight: Font.Weight.bold))
+            .clipShape(Capsule())
 
             ScrollView {
                 Text(result)

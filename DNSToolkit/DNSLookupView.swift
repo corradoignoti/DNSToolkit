@@ -47,7 +47,7 @@ struct DNSLookupView: View {
                 Text(result)
                     .padding()
                     .font(.system(size: 20, design: .monospaced))
-                    .frame(width: 500)
+                    //.frame(width: 500)
             }
 
             Spacer()
