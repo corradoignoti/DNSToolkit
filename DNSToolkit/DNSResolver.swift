@@ -59,6 +59,7 @@ public struct DNSResolver {
         var result = "Querying..."
 
         let urlStr = "https://cloudflare-dns.com/dns-query?name=\(host)&type=\(type)"
+        print (urlStr)
         guard let url = URL(string: urlStr) else {
             return "Invalid URL"
         }

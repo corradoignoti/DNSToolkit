@@ -23,22 +23,32 @@ struct DNSLookupView: View {
                 .padding()
                 .autocapitalization(.none)
                 .disableAutocorrection(true)
-
-            Picker("Record Type", selection: $selectedRecordType) {
-                ForEach(recordTypes, id: \ .self) { Text($0) }
+            
+            HStack{
+                Text("Record Type:")
+                    .padding()
+                Picker("Record Type", selection: $selectedRecordType) {
+                    ForEach(recordTypes, id: \ .self) { Text($0) }
+                }
+                .pickerStyle(SegmentedPickerStyle())
+                .padding()
             }
-            .pickerStyle(SegmentedPickerStyle())
-            .padding()
 
             Button("Lookup") {
                 result = "Querying..."
                 performLookup(host: hostname, type: selectedRecordType)
             }
+            .padding()
+            .background(Color("AppColorSet"))
+            .foregroundStyle(.white)
+            .font(.system(size: 20, weight: Font.Weight.bold))
+            .clipShape(Capsule())
 
             ScrollView {
                 Text(result)
                     .padding()
-                    .font(.system(size: 14, design: .monospaced))
+                    .font(.system(size: 25, design: .monospaced))
+                    .frame(width: 300)
             }
 
             Spacer()
@@ -66,3 +76,8 @@ struct DNSLookupView: View {
         }
     }
 }
+
+#Preview {
+    DNSLookupView()
+}
+
