@@ -14,7 +14,7 @@ struct DNSLookupView: View {
     @State private var selectedRecordType = "A"
     @State private var result = ""
 
-    let recordTypes = ["A", "AAAA", "CNAME", "MX", "TXT"]
+    let recordTypes = ["A", "AAAA", "MX", "TXT"]
 
     var body: some View {
         VStack {
