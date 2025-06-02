@@ -23,6 +23,10 @@ struct DNSLookupView: View {
                 .padding()
                 .autocapitalization(.none)
                 .disableAutocorrection(true)
+                .submitLabel(.search)
+                .onSubmit {
+                    performLookup(host: hostname, type: selectedRecordType)
+                }
             
             VStack{
                 Text("Record Type:")
@@ -47,7 +51,7 @@ struct DNSLookupView: View {
                 Text(result)
                     .padding()
                     .font(.system(size: 20, design: .monospaced))
-                    //.frame(width: 500)
+                    .textSelection(.enabled)
             }
 
             Spacer()

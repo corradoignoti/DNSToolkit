@@ -19,6 +19,10 @@ struct WhoisLookupView: View {
                 .padding()
                 .disableAutocorrection(true)
                 .autocapitalization(.none)
+                .submitLabel(.search)
+                .onSubmit {
+                    whoisLookup(query: query)
+                }
 
             Button("Lookup WHOIS") {
                 result = "Querying..."
@@ -34,6 +38,7 @@ struct WhoisLookupView: View {
                 Text(result)
                     .padding()
                     .font(.system(size: 14, design: .monospaced))
+                    .textSelection(.enabled)
             }
 
             Spacer()
