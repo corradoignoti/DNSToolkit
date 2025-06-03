@@ -51,8 +51,9 @@ struct WhoisLookupView: View {
 
     func whoisLookup(query: String) {
         let isIP = query.contains(where: { $0.isNumber }) && query.contains(".")
-        let server: String = isIP ? "whois.arin.net" : WhoisServerMap.server(for: query)
-
+        //let server: String = isIP ? "whois.arin.net" : WhoisServerMap.server(for: query)
+        // whois.ripe.net
+        let server: String = isIP ? "whois.ripe.net" : WhoisServerMap.server(for: query)
         WhoisService.lookup(query: query, server: server) { rawOutput in
             let parsed = parseWhois(rawOutput)
             DispatchQueue.main.async {
