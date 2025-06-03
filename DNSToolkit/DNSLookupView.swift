@@ -19,16 +19,28 @@ struct DNSLookupView: View {
 
     var body: some View {
         VStack {
-            TextField("Enter hostname", text: $hostname)
-                .textFieldStyle(RoundedBorderTextFieldStyle())
-                .padding()
-                .autocapitalization(.none)
-                .disableAutocorrection(true)
-                .submitLabel(.search)
-                .onSubmit {
-                    performLookup(host: hostname, type: selectedRecordType)
-                }
-                .focused($fieldIsFocused)
+            HStack {
+                TextField("Enter hostname", text: $hostname)
+                    .textFieldStyle(RoundedBorderTextFieldStyle())
+                    .autocapitalization(.none)
+                    .disableAutocorrection(true)
+                    .submitLabel(.search)
+                    .onSubmit {
+                        performLookup(host: hostname, type: selectedRecordType)
+                    }
+                    .focused($fieldIsFocused)
+
+                
+                Button(action: {
+                    hostname = ""
+                    result = ""
+                }) {
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundColor(.gray)
+                }.disabled(hostname.isEmpty)
+                
+            }
+            .padding()
             
             VStack{
                 Text("Record Type:")
@@ -97,4 +109,3 @@ struct DNSLookupView: View {
 #Preview {
     DNSLookupView()
 }
-

@@ -15,17 +15,26 @@ struct WhoisLookupView: View {
 
     var body: some View {
         VStack {
-            TextField("Enter domain or IP", text: $query)
-                .textFieldStyle(RoundedBorderTextFieldStyle())
-                .padding()
-                .disableAutocorrection(true)
-                .autocapitalization(.none)
-                .submitLabel(.search)
-                .onSubmit {
-                    whoisLookup(query: query)
-                }
-                .focused($fieldIsFocused)
-
+            HStack{
+                TextField("Enter domain or IP", text: $query)
+                    .textFieldStyle(RoundedBorderTextFieldStyle())
+                    .padding()
+                    .disableAutocorrection(true)
+                    .autocapitalization(.none)
+                    .submitLabel(.search)
+                    .onSubmit {
+                        whoisLookup(query: query)
+                    }
+                    .focused($fieldIsFocused)
+                
+                Button(action: {
+                    query = ""
+                    result = ""
+                }) {
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundColor(.gray)
+                }.disabled(query.isEmpty)
+            }
             Button("Lookup WHOIS") {
                 result = "Querying..."
                 fieldIsFocused = false
