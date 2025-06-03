@@ -102,8 +102,8 @@ public static func resolveViaDoH(host: String, type: String) -> String {
                 let typeValue = $0["type"] as? Int ?? 0
                 //let ttl = $0["TTL"] as? Int ?? 0
                 let dataStr = $0["data"] as? String ?? ""
-                return "\(name) (\(recordTypeName(for: typeValue))) -> \(dataStr)"
-            }.joined(separator: "\n")
+                return "\(name) is a \(recordTypeName(for: typeValue)) record with value \(dataStr)"
+            }.joined(separator: "\n\n")
         } else {
             result = "No results"
         }
