@@ -62,6 +62,8 @@ struct WhoisLookupView: View {
     }
 
     func parseWhois(_ data: String) -> String {
+        // Return always raw data
+        /*
         let keys = [
             "Domain Name", "Registrar", "Registrant", "Name Server",
             "Updated Date", "Creation Date", "Registry Expiry Date",
@@ -82,5 +84,7 @@ struct WhoisLookupView: View {
         }
 
         return parsedLines.isEmpty ? data : parsedLines.joined(separator: "\n")
+        */
+        return data
     }
 }
