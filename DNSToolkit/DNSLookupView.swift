@@ -78,7 +78,6 @@ struct DNSLookupView: View {
         }
         .padding()
         .onTapGesture {
-            print ("sono qui!!")
             fieldIsFocused = false
         }
     }
@@ -91,9 +90,7 @@ struct DNSLookupView: View {
                 output = DNSResolver.resolveIPAddress(host: host, ipv6: (type == "AAAA"))
             case "CNAME":
                 output = DNSResolver.resolveCNAME(host: host)
-            case "MX", "TXT":
-                output = DNSResolver.resolveViaDoH(host: host, type: type)
-            case "NS":
+            case "MX", "TXT", "NS":
                 output = DNSResolver.resolveViaDoH(host: host, type: type)
             default:
                 output = "Unsupported record type."
