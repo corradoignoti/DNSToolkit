@@ -11,6 +11,7 @@ import SwiftUI
 struct WhoisLookupView: View {
     @State private var query = ""
     @State private var result = ""
+    @FocusState private var fieldIsFocused: Bool
 
     var body: some View {
         VStack {
@@ -23,9 +24,11 @@ struct WhoisLookupView: View {
                 .onSubmit {
                     whoisLookup(query: query)
                 }
+                .focused($fieldIsFocused)
 
             Button("Lookup WHOIS") {
                 result = "Querying..."
+                fieldIsFocused = false
                 whoisLookup(query: query)
             }
             .padding()

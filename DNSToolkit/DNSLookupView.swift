@@ -13,6 +13,7 @@ struct DNSLookupView: View {
     @State private var hostname = ""
     @State private var selectedRecordType = "A"
     @State private var result = ""
+    @FocusState private var fieldIsFocused: Bool
 
     let recordTypes = ["A", "AAAA", "NS", "MX", "TXT"]
 
@@ -27,6 +28,7 @@ struct DNSLookupView: View {
                 .onSubmit {
                     performLookup(host: hostname, type: selectedRecordType)
                 }
+                .focused($fieldIsFocused)
             
             VStack{
                 Text("Record Type:")
@@ -39,6 +41,7 @@ struct DNSLookupView: View {
 
             Button("Lookup") {
                 result = "Querying..."
+                fieldIsFocused = false
                 performLookup(host: hostname, type: selectedRecordType)
             }
             .padding()
