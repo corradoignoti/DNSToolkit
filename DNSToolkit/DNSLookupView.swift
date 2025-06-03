@@ -38,6 +38,7 @@ struct DNSLookupView: View {
                 .pickerStyle(SegmentedPickerStyle())
             }
             .padding(.bottom)
+            
 
             Button("Lookup") {
                 result = "Querying..."
@@ -55,11 +56,19 @@ struct DNSLookupView: View {
                     .padding()
                     .font(.system(size: 20, design: .monospaced))
                     .textSelection(.enabled)
+                    .onTapGesture {
+                        fieldIsFocused = false
+                    }
+                    .frame(maxWidth: .infinity)
             }
 
             Spacer()
         }
         .padding()
+        .onTapGesture {
+            print ("sono qui!!")
+            fieldIsFocused = false
+        }
     }
 
     func performLookup(host: String, type: String) {

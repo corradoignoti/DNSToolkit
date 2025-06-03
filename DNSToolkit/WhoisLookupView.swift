@@ -42,6 +42,10 @@ struct WhoisLookupView: View {
                     .padding()
                     .font(.system(size: 14, design: .monospaced))
                     .textSelection(.enabled)
+                    .onTapGesture {
+                        fieldIsFocused = false
+                    }
+                    .frame(maxWidth: .infinity)
             }
 
             Spacer()
