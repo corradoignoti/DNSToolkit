@@ -62,3 +62,10 @@ class WhoisService {
         receive()
     }
 }
+
+extension String {
+    var isValidIPv4: Bool {
+            let ipv4Pattern = #"^((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$"#
+            return NSPredicate(format: "SELF MATCHES %@", ipv4Pattern).evaluate(with: self)
+        }
+}
