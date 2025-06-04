@@ -1,3 +1,12 @@
+//
+//  DNSResolver.swift
+//  DNSToolkit
+//
+//  Created by Corrado Ignoti on 02/06/25.
+//
+
+import Foundation
+
 func recordTypeName(for type: Int) -> String {
     switch type {
     case 1: return "A"
@@ -13,14 +22,6 @@ func recordTypeName(for type: Int) -> String {
     default: return "TYPE\(type)"
     }
 }
-//
-//  DNSResolver.swift
-//  DNSToolkit
-//
-//  Created by Corrado Ignoti on 02/06/25.
-//
-
-import Foundation
 
 public struct DNSResolver {
 
@@ -113,4 +114,9 @@ public static func resolveViaDoH(host: String, type: String) -> String {
     semaphore.wait()
     return result
 }
+
+public static func isResolved (host: String) -> Bool {
+        return !resolveViaDoH(host: host, type: "A").contains("Querying...")
+    }
+
 }

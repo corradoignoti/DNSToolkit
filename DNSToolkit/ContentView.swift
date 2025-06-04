@@ -19,6 +19,10 @@ struct ContentView: View {
                 .tabItem {
                     Label("WHOIS", systemImage: "magnifyingglass")
                 }
+            PingView()
+                .tabItem {
+                    Label("Ping", systemImage: "wave.3.left")
+                }
         }
     }
 }
