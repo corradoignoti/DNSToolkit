@@ -34,7 +34,7 @@ struct PingView: View {
                                 .font(.subheadline)
                                 .foregroundColor(.secondary)
                             
-                            TextField("es. google.com o 8.8.8.8", text: $hostname)
+                            TextField("ex. google.com or 8.8.8.8", text: $hostname)
                                 .textFieldStyle(RoundedBorderTextFieldStyle())
                                 .autocapitalization(.none)
                                 .disableAutocorrection(true)
@@ -133,7 +133,7 @@ struct PingView: View {
                 }
                 .padding()
             }
-            .navigationTitle("Network Ping")
+            .navigationTitle("Ping")
             .navigationBarTitleDisplayMode(.inline)
         }
     }

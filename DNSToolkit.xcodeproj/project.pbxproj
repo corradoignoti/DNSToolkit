@@ -11,7 +11,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		FA7014F32DEB210000EE67B6 /* DNSToolkit.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; name = DNSToolkit.app; path = "/Users/corrado.ignoti/work/myworks/DNSToolkit/build/Debug-iphoneos/DNSToolkit.app"; sourceTree = "<absolute>"; };
+		A87941762DF04C83007C0B68 /* DNSToolkit.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; name = DNSToolkit.app; path = "/Users/corrado.ignoti/work/myworks/DNSToolkit/build/Debug-iphoneos/DNSToolkit.app"; sourceTree = "<absolute>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -64,7 +64,7 @@
 				A82B52E72DF0322500F80155 /* SwiftyPing */,
 			);
 			productName = DNSToolkit;
-			productReference = FA7014F32DEB210000EE67B6 /* DNSToolkit.app */;
+			productReference = A87941762DF04C83007C0B68 /* DNSToolkit.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
