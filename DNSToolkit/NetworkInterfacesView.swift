@@ -1,0 +1,216 @@
+//
+//  NetworkInterfacesView.swift
+//  DNSToolkit
+//
+//  Created by corrado.ignoti on 05/06/25.
+//
+
+
+import SwiftUI
+
+struct NetworkInterfacesView: View {
+    @State private var interfaces: [EnumerateNetworkInterfaces.NetworkInterfaceInfo] = []
+    @State private var isLoading = true
+    
+    var body: some View {
+        NavigationView {
+            Group {
+                if isLoading {
+                    ProgressView("Caricamento interfacce...")
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else if interfaces.isEmpty {
+                    VStack(spacing: 16) {
+                        Image(systemName: "wifi.slash")
+                            .font(.system(size: 50))
+                            .foregroundColor(.gray)
+                        Text("Nessuna interfaccia di rete trovata")
+                            .font(.headline)
+                            .foregroundColor(.secondary)
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else {
+                    List {
+                        ForEach(interfaces.indices, id: \.self) { index in
+                            NetworkInterfaceRow(interface: interfaces[index])
+                        }
+                    }
+                    .refreshable {
+                        loadNetworkInterfaces()
+                    }
+                }
+            }
+            .navigationTitle("Interfacce di Rete")
+            .navigationBarTitleDisplayMode(.large)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button("Aggiorna") {
+                        loadNetworkInterfaces()
+                    }
+                }
+            }
+        }
+        .onAppear {
+            loadNetworkInterfaces()
+        }
+    }
+    
+    private func loadNetworkInterfaces() {
+        isLoading = true
+        
+        // Esegui l'enumerazione in background per non bloccare l'UI
+        DispatchQueue.global(qos: .userInitiated).async {
+            let networkInterfaces = EnumerateNetworkInterfaces.enumerate()
+            
+            DispatchQueue.main.async {
+                self.interfaces = networkInterfaces
+                self.isLoading = false
+            }
+        }
+    }
+}
+
+struct NetworkInterfaceRow: View {
+    let interface: EnumerateNetworkInterfaces.NetworkInterfaceInfo
+    @State private var showDetails = false
+    
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack {
+                        Image(systemName: interfaceIcon)
+                            .foregroundColor(interfaceColor)
+                            .font(.system(size: 18))
+                        
+                        Text(interface.name)
+                            .font(.headline)
+                            .fontWeight(.semibold)
+                    }
+                    
+                    Text(interface.ip)
+                        .font(.subheadline)
+                        .foregroundColor(.primary)
+                        .textSelection(.enabled)
+                }
+                
+                Spacer()
+                
+                Button(action: {
+                    withAnimation(.easeInOut(duration: 0.3)) {
+                        showDetails.toggle()
+                    }
+                }) {
+                    Image(systemName: showDetails ? "chevron.up" : "chevron.down")
+                        .foregroundColor(.secondary)
+                        .font(.system(size: 14, weight: .medium))
+                }
+            }
+            
+            if showDetails {
+                VStack(alignment: .leading, spacing: 6) {
+                    Divider()
+                        .padding(.vertical, 4)
+                    
+                    DetailRow(label: "Indirizzo IP", value: interface.ip)
+                    DetailRow(label: "Subnet Mask", value: interface.netmask)
+                    DetailRow(label: "Tipo", value: interfaceType)
+                }
+                .transition(.opacity.combined(with: .slide))
+            }
+        }
+        .padding(.vertical, 4)
+        .contentShape(Rectangle())
+        .onTapGesture {
+            withAnimation(.easeInOut(duration: 0.3)) {
+                showDetails.toggle()
+            }
+        }
+    }
+    
+    private var interfaceIcon: String {
+        switch interface.name.lowercased() {
+        case let name where name.contains("wifi") || name.contains("wlan"):
+            return "wifi"
+        case let name where name.contains("en") && !name.contains("tun"):
+            return "ethernet"
+        case let name where name.contains("cellular") || name.contains("pdp"):
+            return "antenna.radiowaves.left.and.right"
+        case let name where name.contains("lo"):
+            return "arrow.triangle.2.circlepath"
+        case let name where name.contains("tun") || name.contains("vpn"):
+            return "lock.shield"
+        default:
+            return "network"
+        }
+    }
+    
+    private var interfaceColor: Color {
+        switch interface.name.lowercased() {
+        case let name where name.contains("wifi") || name.contains("wlan"):
+            return .blue
+        case let name where name.contains("en") && !name.contains("tun"):
+            return .green
+        case let name where name.contains("cellular") || name.contains("pdp"):
+            return .orange
+        case let name where name.contains("lo"):
+            return .purple
+        case let name where name.contains("tun") || name.contains("vpn"):
+            return .red
+        default:
+            return .gray
+        }
+    }
+    
+    private var interfaceType: String {
+        switch interface.name.lowercased() {
+        case let name where name.contains("wifi") || name.contains("wlan"):
+            return "Wi-Fi"
+        case let name where name.contains("en") && !name.contains("tun"):
+            return "Ethernet"
+        case let name where name.contains("cellular") || name.contains("pdp"):
+            return "Cellulare"
+        case let name where name.contains("lo"):
+            return "Loopback"
+        case let name where name.contains("tun") || name.contains("vpn"):
+            return "VPN/Tunnel"
+        default:
+            return "Sconosciuto"
+        }
+    }
+}
+
+struct DetailRow: View {
+    let label: String
+    let value: String
+    
+    var body: some View {
+        HStack {
+            Text(label)
+                .font(.caption)
+                .foregroundColor(.secondary)
+                .frame(width: 80, alignment: .leading)
+            
+            Text(value)
+                .font(.caption)
+                .foregroundColor(.primary)
+                .textSelection(.enabled)
+            
+            Spacer()
+            
+            Button(action: {
+                UIPasteboard.general.string = value
+            }) {
+                Image(systemName: "doc.on.doc")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+            }
+        }
+    }
+}
+
+// Preview per SwiftUI Canvas
+struct NetworkInterfacesView_Previews: PreviewProvider {
+    static var previews: some View {
+        NetworkInterfacesView()
+    }
+}

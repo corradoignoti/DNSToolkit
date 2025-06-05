@@ -11,12 +11,25 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		A87941762DF04C83007C0B68 /* DNSToolkit.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; name = DNSToolkit.app; path = "/Users/corrado.ignoti/work/myworks/DNSToolkit/build/Debug-iphoneos/DNSToolkit.app"; sourceTree = "<absolute>"; };
+		A89AA6C82DF0724400BF6F12 /* DNSToolkit.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DNSToolkit.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		A8862B0C2DF1819B005F481E /* Exceptions for "DNSToolkit" folder in "DNSToolkit" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = FA7014F22DEB210000EE67B6 /* DNSToolkit */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		FA7014F52DEB210000EE67B6 /* DNSToolkit */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				A8862B0C2DF1819B005F481E /* Exceptions for "DNSToolkit" folder in "DNSToolkit" target */,
+			);
 			path = DNSToolkit;
 			sourceTree = "<group>";
 		};
@@ -38,6 +51,7 @@
 			isa = PBXGroup;
 			children = (
 				FA7014F52DEB210000EE67B6 /* DNSToolkit */,
+				A89AA6C82DF0724400BF6F12 /* DNSToolkit.app */,
 			);
 			sourceTree = "<group>";
 		};
@@ -64,7 +78,7 @@
 				A82B52E72DF0322500F80155 /* SwiftyPing */,
 			);
 			productName = DNSToolkit;
-			productReference = A87941762DF04C83007C0B68 /* DNSToolkit.app */;
+			productReference = A89AA6C82DF0724400BF6F12 /* DNSToolkit.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -253,6 +267,8 @@
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = DNSToolkit/Info.plist;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -281,6 +297,8 @@
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = DNSToolkit/Info.plist;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;

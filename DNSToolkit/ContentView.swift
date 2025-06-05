@@ -23,6 +23,10 @@ struct ContentView: View {
                 .tabItem {
                     Label("Ping", systemImage: "wave.3.left")
                 }
+            NetworkInterfacesView()
+                .tabItem {
+                    Label("LAN", systemImage: "antenna.radiowaves.left.and.right")
+                }
         }
     }
 }
