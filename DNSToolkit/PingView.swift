@@ -17,7 +17,7 @@ struct PingView: View {
                             .font(.system(size: 50))
                             .foregroundColor(.blue)
                         
-                        Text("Ping Network Tester")
+                        Text("Ping")
                             .font(.title2)
                             .fontWeight(.bold)
                     }
