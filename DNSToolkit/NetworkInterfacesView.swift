@@ -65,13 +65,14 @@ struct NetworkInterfacesView: View {
             }
             .navigationTitle("LAN")
             .navigationBarTitleDisplayMode(.inline)
+            /*
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button("Update") {
                         loadNetworkInterfaces()
                     }
                 }
-            }
+            }*/
         }
         .onAppear {
             loadNetworkInterfaces()
