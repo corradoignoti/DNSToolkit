@@ -37,29 +37,31 @@ struct NetworkInterfacesView: View {
                     .fontWeight(.bold)
             }
             .padding(.top)
-            
-            Group {
-                if isLoading {
-                    ProgressView("Loading interfaces...")
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                } else if interfaces.isEmpty {
-                    VStack(spacing: 16) {
-                        Image(systemName: "wifi.slash")
-                            .font(.system(size: 50))
-                            .foregroundColor(.gray)
-                        Text("Found no interfaces")
-                            .font(.headline)
-                            .foregroundColor(.secondary)
-                    }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                } else {
-                    List {
-                        ForEach(interfaces.indices, id: \.self) { index in
-                            NetworkInterfaceRow(interface: interfaces[index])
+            VStack{
+                Group {
+                    if isLoading {
+                        ProgressView("Loading interfaces...")
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    } else if interfaces.isEmpty {
+                        VStack(spacing: 16) {
+                            Image(systemName: "wifi.slash")
+                                .font(.system(size: 50))
+                                .foregroundColor(.gray)
+                            Text("Found no interfaces")
+                                .font(.headline)
+                                .foregroundColor(.secondary)
                         }
-                    }
-                    .refreshable {
-                        loadNetworkInterfaces()
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    } else {
+                        List {
+                            ForEach(interfaces.indices, id: \.self) { index in
+                                NetworkInterfaceRow(interface: interfaces[index])
+                            }
+                        }
+                        .refreshable {
+                            loadNetworkInterfaces()
+                        }
+                        .padding(.bottom, 20)
                     }
                 }
             }
