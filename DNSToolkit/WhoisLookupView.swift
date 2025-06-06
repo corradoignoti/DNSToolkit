@@ -14,86 +14,98 @@ struct WhoisLookupView: View {
     @FocusState private var fieldIsFocused: Bool
 
     var body: some View {
-        NavigationView(){
-            ScrollView {
-                VStack (spacing: 8) {
+        if #available(iOS 16.0, *) {
+            NavigationStack {
+                contentView
+            }
+        } else {
+            NavigationView {
+                contentView
+            }
+            .navigationViewStyle(StackNavigationViewStyle())
+        }
+    }
+    
+    private var contentView: some View {
+        ScrollView {
+            VStack (spacing: 8) {
+                
+                // Header
+                VStack(spacing: 8) {
+                    Image(systemName: "magnifyingglass")
+                        .font(.system(size: 50))
+                        .foregroundColor(.blue)
                     
-                    // Header
-                    VStack(spacing: 8) {
-                        Image(systemName: "magnifyingglass")
-                            .font(.system(size: 50))
-                            .foregroundColor(.blue)
+                    Text("Whois")
+                        .font(.title2)
+                        .fontWeight(.bold)
+                }
+                .padding(.top)
+                
+                // Input section
+                VStack(alignment: .leading, spacing: 12){
+                    HStack{
+                        TextField("Enter domain or IP", text: $query)
+                            .textFieldStyle(RoundedBorderTextFieldStyle())
+                            .padding()
+                            .disableAutocorrection(true)
+                            .autocapitalization(.none)
+                            .submitLabel(.search)
+                            .keyboardType(.URL)
+                            .onSubmit {
+                                whoisLookup(query: query)
+                            }
+                            .focused($fieldIsFocused)
                         
-                        Text("Whois")
-                            .font(.title2)
-                            .fontWeight(.bold)
+                        Button(action: {
+                            query = ""
+                            result = ""
+                        }) {
+                            Image(systemName: "xmark.circle.fill")
+                                .foregroundColor(.gray)
+                        }.disabled(query.isEmpty)
                     }
-                    .padding(.top)
-                    
-                    // Input section
-                    VStack(alignment: .leading, spacing: 12){
-                        HStack{
-                            TextField("Enter domain or IP", text: $query)
-                                .textFieldStyle(RoundedBorderTextFieldStyle())
-                                .padding()
-                                .disableAutocorrection(true)
-                                .autocapitalization(.none)
-                                .submitLabel(.search)
-                                .keyboardType(.URL)
-                                .onSubmit {
-                                    whoisLookup(query: query)
-                                }
-                                .focused($fieldIsFocused)
-                            
-                            Button(action: {
-                                query = ""
-                                result = ""
-                            }) {
-                                Image(systemName: "xmark.circle.fill")
-                                    .foregroundColor(.gray)
-                            }.disabled(query.isEmpty)
-                        }
+                }
+                .padding()
+                .background(Color(.systemGray6))
+                .cornerRadius(12)
+                
+                Button("Lookup WHOIS") {
+                    result = "Querying..."
+                    fieldIsFocused = false
+                    whoisLookup(query: query)
+                }
+                .frame(maxWidth: .infinity)
+                .padding()
+                .background(!query.isEmpty ? Color.green : Color.gray)
+                .foregroundColor(.white)
+                .font(.system(size: 15, weight: Font.Weight.bold))
+                .cornerRadius(10)
+                .disabled(query.isEmpty)
+            
+                
+                
+                if !result.isEmpty {
+                    VStack(alignment: .leading, spacing: 16) {
+                        Text(result)
+                            .padding()
+                            .font(.system(size: 14, design: .monospaced))
+                            .textSelection(.enabled)
+                            .onTapGesture {
+                                fieldIsFocused = false
+                            }
+                            .frame(maxWidth: .infinity)
                     }
                     .padding()
                     .background(Color(.systemGray6))
                     .cornerRadius(12)
-                    
-                    Button("Lookup WHOIS") {
-                        result = "Querying..."
-                        fieldIsFocused = false
-                        whoisLookup(query: query)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding()
-                    .background(!query.isEmpty ? Color.green : Color.gray)
-                    .foregroundColor(.white)
-                    .font(.system(size: 15, weight: Font.Weight.bold))
-                    .cornerRadius(10)
-                    .disabled(query.isEmpty)
-                
-                    
-                    
-                    if !result.isEmpty {
-                        VStack(alignment: .leading, spacing: 16) {
-                            Text(result)
-                                .padding()
-                                .font(.system(size: 14, design: .monospaced))
-                                .textSelection(.enabled)
-                                .onTapGesture {
-                                    fieldIsFocused = false
-                                }
-                                .frame(maxWidth: .infinity)
-                        }
-                        .padding()
-                        .background(Color(.systemGray6))
-                        .cornerRadius(12)
-                    }
                 }
-                .padding()
             }
-            .navigationTitle("Whois")
-            .navigationBarTitleDisplayMode(.inline)
+            .padding()
         }
+        .navigationTitle("Whois")
+        .navigationBarTitleDisplayMode(.inline)
+
     }
 
     func whoisLookup(query: String) {

@@ -13,57 +13,68 @@ struct NetworkInterfacesView: View {
     @State private var isLoading = true
     
     var body: some View {
-        NavigationView {
-            VStack(spacing: 20) {
-                VStack(spacing: 8) {
-                    Image(systemName: "antenna.radiowaves.left.and.right")
-                        .font(.system(size: 50))
-                        .foregroundColor(.blue)
-                    
-                    Text("Network interfaces")
-                        .font(.title2)
-                        .fontWeight(.bold)
-                }
-                .padding(.top)
+        if #available(iOS 16.0, *) {
+            NavigationStack {
+                contentView
+            }
+        } else {
+            NavigationView {
+                contentView
+            }
+            .navigationViewStyle(StackNavigationViewStyle())
+        }
+    }
+    
+    private var contentView: some View {
+        VStack(spacing: 20) {
+            VStack(spacing: 8) {
+                Image(systemName: "antenna.radiowaves.left.and.right")
+                    .font(.system(size: 50))
+                    .foregroundColor(.blue)
                 
-                Group {
-                    if isLoading {
-                        ProgressView("Loading interfaces...")
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    } else if interfaces.isEmpty {
-                        VStack(spacing: 16) {
-                            Image(systemName: "wifi.slash")
-                                .font(.system(size: 50))
-                                .foregroundColor(.gray)
-                            Text("Found no interfaces")
-                                .font(.headline)
-                                .foregroundColor(.secondary)
-                        }
+                Text("Network interfaces")
+                    .font(.title2)
+                    .fontWeight(.bold)
+            }
+            .padding(.top)
+            
+            Group {
+                if isLoading {
+                    ProgressView("Loading interfaces...")
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    } else {
-                        List {
-                            ForEach(interfaces.indices, id: \.self) { index in
-                                NetworkInterfaceRow(interface: interfaces[index])
-                            }
-                        }
-                        .refreshable {
-                            loadNetworkInterfaces()
+                } else if interfaces.isEmpty {
+                    VStack(spacing: 16) {
+                        Image(systemName: "wifi.slash")
+                            .font(.system(size: 50))
+                            .foregroundColor(.gray)
+                        Text("Found no interfaces")
+                            .font(.headline)
+                            .foregroundColor(.secondary)
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else {
+                    List {
+                        ForEach(interfaces.indices, id: \.self) { index in
+                            NetworkInterfaceRow(interface: interfaces[index])
                         }
                     }
-                }
-                .navigationTitle("LAN")
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .navigationBarTrailing) {
-                        Button("Update") {
-                            loadNetworkInterfaces()
-                        }
+                    .refreshable {
+                        loadNetworkInterfaces()
                     }
                 }
             }
-            .onAppear {
-                loadNetworkInterfaces()
+            .navigationTitle("LAN")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button("Update") {
+                        loadNetworkInterfaces()
+                    }
+                }
             }
+        }
+        .onAppear {
+            loadNetworkInterfaces()
         }
     }
     

@@ -8,135 +8,147 @@ struct PingView: View {
     @State private var showingResults = false
     
     var body: some View {
-        NavigationView {
-            ScrollView {
-                VStack(spacing: 20) {
-                    // Header
-                    VStack(spacing: 8) {
-                        Image(systemName: "wave.3.left")
-                            .font(.system(size: 50))
-                            .foregroundColor(.blue)
-                        
-                        Text("Ping")
-                            .font(.title2)
-                            .fontWeight(.bold)
-                    }
-                    .padding(.top)
+        if #available(iOS 16.0, *) {
+            NavigationStack {
+                contentView
+            }
+        } else {
+            NavigationView {
+                contentView
+            }
+            .navigationViewStyle(StackNavigationViewStyle())
+        }
+    }
+    
+    private var contentView: some View {
+        ScrollView {
+            VStack(spacing: 20) {
+                // Header
+                VStack(spacing: 8) {
+                    Image(systemName: "wave.3.left")
+                        .font(.system(size: 50))
+                        .foregroundColor(.blue)
                     
-                    // Input Section
-                    VStack(alignment: .leading, spacing: 16) {
-                        Text("Configuration")
-                            .font(.headline)
-                            .foregroundColor(.primary)
+                    Text("Ping")
+                        .font(.title2)
+                        .fontWeight(.bold)
+                }
+                .padding(.top)
+                
+                // Input Section
+                VStack(alignment: .leading, spacing: 16) {
+                    Text("Configuration")
+                        .font(.headline)
+                        .foregroundColor(.primary)
+                    
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("Hostname or IP")
+                            .font(.subheadline)
+                            .foregroundColor(.secondary)
+                            .submitLabel(.done)
                         
-                        VStack(alignment: .leading, spacing: 12) {
-                            Text("Hostname or IP")
-                                .font(.subheadline)
-                                .foregroundColor(.secondary)
-                                .submitLabel(.done)
-                            
-                            TextField("ex. google.com or 8.8.8.8", text: $hostname)
-                                .textFieldStyle(RoundedBorderTextFieldStyle())
-                                .autocapitalization(.none)
-                                .disableAutocorrection(true)
-                        }
+                        TextField("ex. google.com or 8.8.8.8", text: $hostname)
+                            .textFieldStyle(RoundedBorderTextFieldStyle())
+                            .autocapitalization(.none)
+                            .disableAutocorrection(true)
+                    }
+                    
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("Ping type")
+                            .font(.subheadline)
+                            .foregroundColor(.secondary)
                         
-                        VStack(alignment: .leading, spacing: 12) {
-                            Text("Ping type")
-                                .font(.subheadline)
-                                .foregroundColor(.secondary)
-                            
-                            Picker("Ping type", selection: $selectedPingType) {
-                                ForEach(PingType.allCases, id: \.self) { type in
-                                    Text(type.displayName).tag(type)
-                                }
-                            }
-                            .pickerStyle(SegmentedPickerStyle())
-                        }
-                        
-                        VStack(alignment: .leading, spacing: 12) {
-                            Text("Number of packets: \(packetCount)")
-                                .font(.subheadline)
-                                .foregroundColor(.secondary)
-                            
-                            Stepper(value: $packetCount, in: 1...20) {
-                                HStack {
-                                    Text("Packets")
-                                    Spacer()
-                                    Text("\(packetCount)")
-                                        .fontWeight(.semibold)
-                                }
+                        Picker("Ping type", selection: $selectedPingType) {
+                            ForEach(PingType.allCases, id: \.self) { type in
+                                Text(type.displayName).tag(type)
                             }
                         }
+                        .pickerStyle(SegmentedPickerStyle())
+                    }
+                    
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("Number of packets: \(packetCount)")
+                            .font(.subheadline)
+                            .foregroundColor(.secondary)
+                        
+                        Stepper(value: $packetCount, in: 1...20) {
+                            HStack {
+                                Text("Packets")
+                                Spacer()
+                                Text("\(packetCount)")
+                                    .fontWeight(.semibold)
+                            }
+                        }
+                    }
+                }
+                .padding()
+                .background(Color(.systemGray6))
+                .cornerRadius(12)
+                
+                // Control Buttons
+                HStack(spacing: 16) {
+                    Button(action: startPing) {
+                        HStack {
+                            Image(systemName: "play.fill")
+                            Text("Start")
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding()
+                        .background(canStartPing ? Color.green : Color.gray)
+                        .foregroundColor(.white)
+                        .cornerRadius(10)
+                    }
+                    .disabled(!canStartPing)
+                    
+                    if pingManager.isRunning {
+                        Button(action: pingManager.stopPing) {
+                            HStack {
+                                Image(systemName: "stop.fill")
+                                Text("Stop")
+                            }
+                            .frame(maxWidth: .infinity)
+                            .padding()
+                            .background(Color.red)
+                            .foregroundColor(.white)
+                            .cornerRadius(10)
+                        }
+                    }
+                }
+                
+                // Status Section
+                if pingManager.isRunning || !pingManager.statusMessage.isEmpty {
+                    VStack(spacing: 12) {
+                        if pingManager.isRunning {
+                            ProgressView()
+                                .scaleEffect(1.2)
+                            
+                            Text("Sequence: \(pingManager.currentSequence)")
+                                .font(.caption)
+                                .foregroundColor(.secondary)
+                        }
+                        
+                        Text(pingManager.statusMessage)
+                            .font(.subheadline)
+                            .foregroundColor(pingManager.isRunning ? .blue : .secondary)
+                            .multilineTextAlignment(.center)
                     }
                     .padding()
                     .background(Color(.systemGray6))
                     .cornerRadius(12)
-                    
-                    // Control Buttons
-                    HStack(spacing: 16) {
-                        Button(action: startPing) {
-                            HStack {
-                                Image(systemName: "play.fill")
-                                Text("Start")
-                            }
-                            .frame(maxWidth: .infinity)
-                            .padding()
-                            .background(canStartPing ? Color.green : Color.gray)
-                            .foregroundColor(.white)
-                            .cornerRadius(10)
-                        }
-                        .disabled(!canStartPing)
-                        
-                        if pingManager.isRunning {
-                            Button(action: pingManager.stopPing) {
-                                HStack {
-                                    Image(systemName: "stop.fill")
-                                    Text("Stop")
-                                }
-                                .frame(maxWidth: .infinity)
-                                .padding()
-                                .background(Color.red)
-                                .foregroundColor(.white)
-                                .cornerRadius(10)
-                            }
-                        }
-                    }
-                    
-                    // Status Section
-                    if pingManager.isRunning || !pingManager.statusMessage.isEmpty {
-                        VStack(spacing: 12) {
-                            if pingManager.isRunning {
-                                ProgressView()
-                                    .scaleEffect(1.2)
-                                
-                                Text("Sequence: \(pingManager.currentSequence)")
-                                    .font(.caption)
-                                    .foregroundColor(.secondary)
-                            }
-                            
-                            Text(pingManager.statusMessage)
-                                .font(.subheadline)
-                                .foregroundColor(pingManager.isRunning ? .blue : .secondary)
-                                .multilineTextAlignment(.center)
-                        }
-                        .padding()
-                        .background(Color(.systemGray6))
-                        .cornerRadius(12)
-                    }
-                    
-                    // Results Section
-                    if !pingManager.results.isEmpty {
-                        ResultsView(results: pingManager.results, statistics: pingManager.statistics)
-                    }
-                    
-                    Spacer(minLength: 20)
                 }
-                .padding()
+                
+                // Results Section
+                if !pingManager.results.isEmpty {
+                    ResultsView(results: pingManager.results, statistics: pingManager.statistics)
+                }
+                
+                Spacer(minLength: 20)
             }
-            .navigationTitle("Ping")
-            .navigationBarTitleDisplayMode(.inline)
+            .padding()
         }
+        .navigationTitle("Ping")
+        .navigationBarTitleDisplayMode(.inline)
+
     }
     
     private var canStartPing: Bool {
