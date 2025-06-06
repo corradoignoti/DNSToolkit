@@ -10,6 +10,19 @@ import SwiftUI
 
 struct ContentView: View {
     var body: some View {
+        if #available(iOS 16.0, *) {
+            NavigationStack {
+                content
+            }
+        } else {
+            NavigationView {
+                content
+            }
+            .navigationViewStyle(StackNavigationViewStyle())
+        }
+    }
+    
+    private var content: some View {
         TabView {
             DNSLookupView()
                 .tabItem {
@@ -27,6 +40,18 @@ struct ContentView: View {
                 .tabItem {
                     Label("LAN", systemImage: "antenna.radiowaves.left.and.right")
                 }
+        }
+        .navigationTitle("DNS Toolkit")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .navigationBarTrailing) {
+                Button(action: {
+                    print ("sono qui")
+                }) {
+                        Image(systemName: "questionmark.circle")
+                            //.font(.title2)
+                }
+            }
         }
     }
 }
