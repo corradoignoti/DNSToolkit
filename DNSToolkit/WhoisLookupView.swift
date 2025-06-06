@@ -39,6 +39,7 @@ struct WhoisLookupView: View {
                                 .disableAutocorrection(true)
                                 .autocapitalization(.none)
                                 .submitLabel(.search)
+                                .keyboardType(.URL)
                                 .onSubmit {
                                     whoisLookup(query: query)
                                 }
