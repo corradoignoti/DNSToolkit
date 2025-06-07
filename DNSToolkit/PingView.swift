@@ -6,6 +6,7 @@ struct PingView: View {
     @State private var selectedPingType = PingType.icmp
     @State private var packetCount = 4
     @State private var showingResults = false
+    @FocusState private var isHostNameFocused: Bool
     
     var body: some View {
         if #available(iOS 16.0, *) {
@@ -51,6 +52,7 @@ struct PingView: View {
                             .textFieldStyle(RoundedBorderTextFieldStyle())
                             .autocapitalization(.none)
                             .disableAutocorrection(true)
+                            .focused($isHostNameFocused)
                     }
                     
                     VStack(alignment: .leading, spacing: 12) {
@@ -157,6 +159,7 @@ struct PingView: View {
     
     private func startPing() {
         let trimmedHostname = hostname.trimmingCharacters(in: .whitespacesAndNewlines)
+        isHostNameFocused = false
         Task {
             await pingManager.startPing(host: trimmedHostname, type: selectedPingType, packetCount: packetCount)
         }
