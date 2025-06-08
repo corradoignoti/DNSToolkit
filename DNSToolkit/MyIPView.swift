@@ -1,0 +1,94 @@
+//
+//  MyIPView.swift
+//  DNSToolkit
+//
+//  Created by Corrado Ignoti on 08/06/25.
+//
+
+import SwiftUI
+
+struct MyIPView: View {
+    @StateObject private var viewModel = IPViewModel()
+    
+    var body: some View {
+        NavigationView {
+            VStack(spacing: 20) {
+                if viewModel.isLoading {
+                    ProgressView("Caricamento...")
+                        .progressViewStyle(CircularProgressViewStyle())
+                } else if let ipInfo = viewModel.ipInfo {
+                    VStack(alignment: .leading, spacing: 10) {
+                        InfoRow(title: "IP Address", value: ipInfo.ipAddr)
+                        
+                        if let userAgent = ipInfo.userAgent {
+                            InfoRow(title: "User Agent", value: userAgent)
+                        }
+                        
+                        if let port = ipInfo.port {
+                            InfoRow(title: "Port", value: port)
+                        }
+                        
+                        if let method = ipInfo.method {
+                            InfoRow(title: "Method", value: method)
+                        }
+                        
+                        if let encoding = ipInfo.encoding {
+                            InfoRow(title: "Encoding", value: encoding)
+                        }
+                        
+                        if let via = ipInfo.via {
+                            InfoRow(title: "Via", value: via)
+                        }
+                        
+                        if let forwarded = ipInfo.forwarded {
+                            InfoRow(title: "Forwarded", value: forwarded)
+                        }
+                        
+                        if let language = ipInfo.language {
+                            InfoRow(title: "Language", value: language)
+                        }
+                    }
+                    .padding()
+                    .background(Color.gray.opacity(0.1))
+                    .cornerRadius(10)
+                } else if let errorMessage = viewModel.errorMessage {
+                    Text(errorMessage)
+                        .foregroundColor(.red)
+                        .multilineTextAlignment(.center)
+                        .padding()
+                }
+                
+                Button("Ottieni Informazioni IP") {
+                    viewModel.fetchIPInfo()
+                }
+                .buttonStyle(.borderedProminent)
+                .disabled(viewModel.isLoading)
+                
+                Spacer()
+            }
+            .padding()
+            .navigationTitle("IP Info")
+        }
+        .onAppear {
+            viewModel.fetchIPInfo()
+        }
+    }
+}
+
+// Vista helper per mostrare le informazioni
+struct InfoRow: View {
+    let title: String
+    let value: String
+    
+    var body: some View {
+        HStack {
+            Text(title + ":")
+                .font(.headline)
+                .foregroundColor(.secondary)
+            Spacer()
+            Text(value)
+                .font(.body)
+                .fontWeight(.medium)
+        }
+    }
+}

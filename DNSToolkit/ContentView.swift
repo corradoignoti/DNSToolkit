@@ -40,6 +40,10 @@ struct ContentView: View {
                 .tabItem {
                     Label("LAN", systemImage: "antenna.radiowaves.left.and.right")
                 }
+            MyIPView()
+                .tabItem {
+                    Label("MyIP", systemImage: "antenna.radiowaves.left.and.right")
+                }
         }
         .navigationTitle("DNS Toolkit")
         .navigationBarTitleDisplayMode(.inline)
