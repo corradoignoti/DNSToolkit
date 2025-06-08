@@ -46,7 +46,7 @@ struct PingView: View {
                         Text("Hostname or IP")
                             .font(.subheadline)
                             .foregroundColor(.secondary)
-                            .submitLabel(.done)
+                            .submitLabel(.next)
                         
                         TextField("ex. google.com or 8.8.8.8", text: $hostname)
                             .textFieldStyle(RoundedBorderTextFieldStyle())

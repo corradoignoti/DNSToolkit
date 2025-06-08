@@ -42,7 +42,7 @@ struct ContentView: View {
                 }
             MyIPView()
                 .tabItem {
-                    Label("MyIP", systemImage: "antenna.radiowaves.left.and.right")
+                    Label("MyIP", systemImage: "licenseplate")
                 }
         }
         .navigationTitle("DNS Toolkit")
