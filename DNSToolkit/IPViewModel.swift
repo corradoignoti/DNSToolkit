@@ -43,7 +43,7 @@ class IPViewModel: ObservableObject {
         
         // URL per ottenere informazioni complete in JSON
         guard let url = URL(string: "https://ifconfig.me/all.json") else {
-            errorMessage = "URL non valido"
+            errorMessage = "Invalid URL"
             isLoading = false
             return
         }
@@ -57,12 +57,12 @@ class IPViewModel: ObservableObject {
                 self?.isLoading = false
                 
                 if let error = error {
-                    self?.errorMessage = "Errore di rete: \(error.localizedDescription)"
+                    self?.errorMessage = "Network error: \(error.localizedDescription)"
                     return
                 }
                 
                 guard let data = data else {
-                    self?.errorMessage = "Nessun dato ricevuto"
+                    self?.errorMessage = "No data in response"
                     return
                 }
                 
@@ -70,11 +70,11 @@ class IPViewModel: ObservableObject {
                     let ipResponse = try JSONDecoder().decode(IPResponse.self, from: data)
                     self?.ipInfo = ipResponse
                 } catch {
-                    self?.errorMessage = "Errore nel parsing JSON: \(error.localizedDescription)"
+                    self?.errorMessage = "Error during JSON parsing: \(error.localizedDescription)"
                     
                     // Debug: stampa la risposta raw per capire la struttura
                     if let jsonString = String(data: data, encoding: .utf8) {
-                        print("Risposta raw: \(jsonString)")
+                        print("Raw response: \(jsonString)")
                     }
                 }
             }

@@ -14,7 +14,7 @@ struct MyIPView: View {
         NavigationView {
             VStack(spacing: 20) {
                 if viewModel.isLoading {
-                    ProgressView("Caricamento...")
+                    ProgressView("Loading info...")
                         .progressViewStyle(CircularProgressViewStyle())
                 } else if let ipInfo = viewModel.ipInfo {
                     VStack(alignment: .leading, spacing: 10) {
@@ -58,7 +58,7 @@ struct MyIPView: View {
                         .padding()
                 }
                 
-                Button("Ottieni Informazioni IP") {
+                Button("Get IP info") {
                     viewModel.fetchIPInfo()
                 }
                 .buttonStyle(.borderedProminent)
