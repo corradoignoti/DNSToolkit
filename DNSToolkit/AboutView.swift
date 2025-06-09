@@ -33,7 +33,7 @@ struct AboutView: View {
                             .font(.system(size: 60))
                             .foregroundColor(.blue)
                         
-                        Text("MyApp")
+                        Text("DNS & Whois Toolkit")
                             .font(.title)
                             .fontWeight(.bold)
                         
@@ -52,11 +52,11 @@ struct AboutView: View {
                             .font(.headline)
                             .foregroundColor(.red)
                         
-                        Text("This app is developed under an open source license. We believe in transparency and community-driven development.")
+                        Text("This app is developed under the MIT License.")
                             .font(.body)
                         
                         Button(action: {
-                            if let url = URL(string: "https://github.com/yourusername/yourrepository") {
+                            if let url = URL(string: "https://github.com/corradoignoti/DNSToolkit") {
                                 UIApplication.shared.open(url)
                             }
                         }) {
@@ -83,17 +83,9 @@ struct AboutView: View {
                         
                         VStack(spacing: 12) {
                             // Placeholder libraries - replace with actual ones
-                            LibraryRow(name: "Alamofire", 
+                            LibraryRow(name: "SwiftyPing", 
                                      description: "HTTP networking library",
-                                     url: "https://github.com/Alamofire/Alamofire")
-                            
-                            LibraryRow(name: "SwiftyJSON", 
-                                     description: "JSON parsing library",
-                                     url: "https://github.com/SwiftyJSON/SwiftyJSON")
-                            
-                            LibraryRow(name: "Kingfisher", 
-                                     description: "Image downloading and caching",
-                                     url: "https://github.com/onevcat/Kingfisher")
+                                     url: "https://github.com/samiyr/SwiftyPing.git")
                             
                             // Add more libraries as needed
                         }
@@ -114,17 +106,17 @@ struct AboutView: View {
                         
                         VStack(spacing: 12) {
                             // Placeholder services - replace with actual ones
-                            ServiceRow(name: "OpenWeatherMap API", 
-                                     description: "Weather data provider",
-                                     url: "https://openweathermap.org/api")
+                            ServiceRow(name: "ifconfig.me",
+                                     description: "Gives info about your public IP",
+                                     url: "https://ifconfig.me")
                             
-                            ServiceRow(name: "Firebase", 
-                                     description: "Backend services and analytics",
-                                     url: "https://firebase.google.com")
+                            ServiceRow(name: "CloudFlare DNS",
+                                     description: "1.1.1.1 DNS",
+                                     url: "https://one.one.one.one/dns/")
                             
-                            ServiceRow(name: "Unsplash API", 
-                                     description: "High-quality photos",
-                                     url: "https://unsplash.com/developers")
+                            ServiceRow(name: "Whois servers",
+                                     description: "whois.nic.*",
+                                     url: "https://web-whois.nic.it")
                             
                             // Add more services as needed
                         }
@@ -135,7 +127,7 @@ struct AboutView: View {
                     
                     // Footer
                     VStack(spacing: 8) {
-                        Text("Made with ❤️ by the community")
+                        Text("Made with ❤️ by Corrado Ignoti")
                             .font(.footnote)
                             .foregroundColor(.secondary)
                         
