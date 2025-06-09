@@ -7,11 +7,25 @@
 
 import SwiftUI
 
+
+
 struct MyIPView: View {
     @StateObject private var viewModel = IPViewModel()
     
     var body: some View {
-        NavigationView {
+        if #available(iOS 16.0, *) {
+            NavigationStack {
+                content
+            }
+        } else {
+            NavigationView {
+                content
+            }
+            .navigationViewStyle(StackNavigationViewStyle())
+        }
+    }
+    
+    private var content: some View {
             VStack(spacing: 20) {
                 if viewModel.isLoading {
                     ProgressView("Loading info...")
@@ -68,10 +82,9 @@ struct MyIPView: View {
             }
             .padding()
             .navigationTitle("IP Info")
-        }
-        .onAppear {
-            viewModel.fetchIPInfo()
-        }
+            .onAppear {
+                viewModel.fetchIPInfo()
+            }
     }
 }
 
