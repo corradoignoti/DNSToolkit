@@ -49,11 +49,9 @@ struct ContentView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
-                Button(action: {
-                    print ("sono qui")
-                }) {
-                        Image(systemName: "questionmark.circle")
-                            //.font(.title2)
+                NavigationLink(destination: AboutView()) {
+                    Image(systemName: "questionmark.circle")
+                        //.font(.title2)
                 }
             }
         }
