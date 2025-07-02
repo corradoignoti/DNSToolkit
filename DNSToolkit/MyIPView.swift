@@ -27,6 +27,24 @@ struct MyIPView: View {
     
     private var content: some View {
             VStack(spacing: 20) {
+                
+                // Header
+                VStack(spacing: 8) {
+                    Image(systemName: "licenseplate")
+                        .font(.system(size: 50))
+                        .foregroundColor(.blue)
+                    
+                    Text("My public IP")
+                        .font(.title2)
+                        .fontWeight(.bold)
+                    
+                    Text("Info provided by ifconfig.me")
+                        .font(.caption2)
+                    
+                }
+                .padding(.top)
+                
+                
                 if viewModel.isLoading {
                     ProgressView("Loading info...")
                         .progressViewStyle(CircularProgressViewStyle())
