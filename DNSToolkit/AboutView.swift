@@ -80,7 +80,7 @@ struct AboutView: View {
                         Text("This app uses the following open source libraries:")
                             .font(.subheadline)
                             .foregroundColor(.secondary)
-                        
+                        /*
                         VStack(spacing: 12) {
                             // Placeholder libraries - replace with actual ones
                             LibraryRow(name: "SwiftyPing", 
@@ -88,7 +88,7 @@ struct AboutView: View {
                                      url: "https://github.com/samiyr/SwiftyPing.git")
                             
                             // Add more libraries as needed
-                        }
+                        }*/
                     }
                     .padding()
                     .background(Color(.systemGray6))
