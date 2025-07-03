@@ -6,10 +6,6 @@
 	objectVersion = 77;
 	objects = {
 
-/* Begin PBXBuildFile section */
-		A82B52E82DF0322500F80155 /* SwiftyPing in Frameworks */ = {isa = PBXBuildFile; productRef = A82B52E72DF0322500F80155 /* SwiftyPing */; };
-/* End PBXBuildFile section */
-
 /* Begin PBXFileReference section */
 		A89AA6C82DF0724400BF6F12 /* DNSToolkit.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DNSToolkit.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -40,7 +36,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A82B52E82DF0322500F80155 /* SwiftyPing in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -75,7 +70,6 @@
 			);
 			name = DNSToolkit;
 			packageProductDependencies = (
-				A82B52E72DF0322500F80155 /* SwiftyPing */,
 			);
 			productName = DNSToolkit;
 			productReference = A89AA6C82DF0724400BF6F12 /* DNSToolkit.app */;
@@ -106,7 +100,6 @@
 			mainGroup = FA7014EA2DEB210000EE67B6;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				A82B52E62DF0322500F80155 /* XCRemoteSwiftPackageReference "SwiftyPing" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = FA7014EA2DEB210000EE67B6;
@@ -284,6 +277,7 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -316,6 +310,7 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -344,25 +339,6 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
-
-/* Begin XCRemoteSwiftPackageReference section */
-		A82B52E62DF0322500F80155 /* XCRemoteSwiftPackageReference "SwiftyPing" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/samiyr/SwiftyPing";
-			requirement = {
-				branch = master;
-				kind = branch;
-			};
-		};
-/* End XCRemoteSwiftPackageReference section */
-
-/* Begin XCSwiftPackageProductDependency section */
-		A82B52E72DF0322500F80155 /* SwiftyPing */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = A82B52E62DF0322500F80155 /* XCRemoteSwiftPackageReference "SwiftyPing" */;
-			productName = SwiftyPing;
-		};
-/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = FA7014EB2DEB210000EE67B6 /* Project object */;
 }
