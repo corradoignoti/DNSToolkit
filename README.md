@@ -12,10 +12,6 @@ DNS & Whois Toolkit is an open source iOS app that provides essential network to
 - **Privacy First**: No personal data is collected, stored, or transmitted. All queries are performed locally or via trusted APIs.
 - **Open Source**: Licensed under the MIT License. Contributions are welcome!
 
-## Screenshots
-
-*(Add screenshots of the app here)*
-
 ## Installation
 
 1. **Clone the repository:**
