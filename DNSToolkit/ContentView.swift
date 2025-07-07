@@ -9,6 +9,9 @@
 import SwiftUI
 
 struct ContentView: View {
+    
+    @State private var showingAboutView = false
+    
     var body: some View {
         if #available(iOS 16.0, *) {
             NavigationStack {
