@@ -29,9 +29,10 @@ struct AboutView: View {
                 VStack(alignment: .leading, spacing: 24) {
                     // App Info Section
                     VStack(alignment: .center, spacing: 12) {
-                        Image(systemName: "app.fill")
-                            .font(.system(size: 60))
-                            .foregroundColor(.blue)
+                        Image("dnstoolkiticon")
+                            .resizable()
+                            .frame(width: 100, height: 100)
+                            .clipShape(RoundedRectangle(cornerRadius: 20))
                         
                         Text("DNS & Whois Toolkit")
                             .font(.title)
@@ -72,6 +73,7 @@ struct AboutView: View {
                     .cornerRadius(12)
                     
                     // Open Source Libraries Section
+                    /*
                     VStack(alignment: .leading, spacing: 16) {
                         Label("Open Source Libraries", systemImage: "books.vertical.fill")
                             .font(.headline)
@@ -80,7 +82,7 @@ struct AboutView: View {
                         Text("This app uses the following open source libraries:")
                             .font(.subheadline)
                             .foregroundColor(.secondary)
-                        /*
+                        
                         VStack(spacing: 12) {
                             // Placeholder libraries - replace with actual ones
                             LibraryRow(name: "SwiftyPing", 
@@ -88,8 +90,8 @@ struct AboutView: View {
                                      url: "https://github.com/samiyr/SwiftyPing.git")
                             
                             // Add more libraries as needed
-                        }*/
-                    }
+                        }
+                    }*/
                     .padding()
                     .background(Color(.systemGray6))
                     .cornerRadius(12)
