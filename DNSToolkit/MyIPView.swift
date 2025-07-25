@@ -26,6 +26,7 @@ struct MyIPView: View {
     }
     
     private var content: some View {
+        ZStack {
             VStack(spacing: 20) {
                 
                 // Header
@@ -50,7 +51,25 @@ struct MyIPView: View {
                         .progressViewStyle(CircularProgressViewStyle())
                 } else if let ipInfo = viewModel.ipInfo {
                     VStack(alignment: .leading, spacing: 10) {
-                        InfoRow(title: "IP Address", value: ipInfo.ipAddr)
+                        HStack {
+                            InfoRow(title: "IP Address", value: ipInfo.ipAddr)
+                            Button(action: {
+                                UIPasteboard.general.string = ipInfo.ipAddr
+                                withAnimation {
+                                    viewModel.didCopyIP = true
+                                }
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+                                    withAnimation {
+                                        viewModel.didCopyIP = false
+                                    }
+                                }
+                            }) {
+                                Image(systemName: "doc.on.doc")
+                                    .foregroundColor(.blue)
+                                    .padding(.leading, 4)
+                            }
+                            .buttonStyle(.plain)
+                        }
                         
                         if let userAgent = ipInfo.userAgent {
                             InfoRow(title: "User Agent", value: userAgent)
@@ -103,6 +122,21 @@ struct MyIPView: View {
             .onAppear {
                 viewModel.fetchIPInfo()
             }
+            
+            if viewModel.didCopyIP {
+                VStack {
+                    Spacer()
+                    Text("Copied to clipboard!")
+                        .padding()
+                        .background(Color.black.opacity(0.8))
+                        .foregroundColor(.white)
+                        .cornerRadius(10)
+                        .transition(.opacity)
+                        .padding(.bottom, 50)
+                }
+                .animation(.easeInOut, value: viewModel.didCopyIP)
+            }
+        }
     }
 }
 

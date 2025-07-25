@@ -36,6 +36,7 @@ class IPViewModel: ObservableObject {
     @Published var ipInfo: IPResponse?
     @Published var isLoading = false
     @Published var errorMessage: String?
+    @Published var didCopyIP: Bool = false
     
     func fetchIPInfo() {
         isLoading = true
