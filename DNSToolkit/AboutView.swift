@@ -9,6 +9,12 @@
 import SwiftUI
 
 struct AboutView: View {
+    
+    var appVersion: String {
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "–"
+        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "–"
+        return "Version \(version) (\(build))"
+    }
 
     var body: some View {
         
@@ -38,7 +44,7 @@ struct AboutView: View {
                         .font(.title)
                         .fontWeight(.bold)
                     
-                    Text("Version 1.0.0")
+                    Text("\(appVersion)")
                         .font(.subheadline)
                         .foregroundColor(.secondary)
                 }
