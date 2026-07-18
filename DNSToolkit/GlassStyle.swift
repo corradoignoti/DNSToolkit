@@ -114,6 +114,10 @@ extension View {
     func glassControlSurface(cornerRadius: CGFloat = 12) -> some View {
         modifier(GlassControlSurfaceModifier(cornerRadius: cornerRadius))
     }
+
+    func glassToolbarCapsule() -> some View {
+        modifier(GlassToolbarCapsuleModifier())
+    }
 }
 
 struct GlassInputModifier: ViewModifier {
@@ -255,6 +259,23 @@ struct GlassIconButtonStyle: ButtonStyle {
         default:
             return .white
         }
+    }
+}
+
+struct GlassToolbarCapsuleModifier: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .padding(.horizontal, 10)
+            .padding(.vertical, 8)
+            .background(
+                Capsule(style: .continuous)
+                    .fill(UIAccessibility.isReduceTransparencyEnabled ? Color(.secondarySystemBackground).opacity(0.94) : Color.white.opacity(0.12))
+            )
+            .overlay(
+                Capsule(style: .continuous)
+                    .stroke(Color.white.opacity(UIAccessibility.isReduceTransparencyEnabled ? 0.05 : 0.14), lineWidth: 1)
+            )
+            .shadow(color: Color.black.opacity(0.08), radius: 8, x: 0, y: 4)
     }
 }
 
