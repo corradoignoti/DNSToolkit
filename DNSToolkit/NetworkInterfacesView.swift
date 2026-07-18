@@ -13,16 +13,7 @@ struct NetworkInterfacesView: View {
     @State private var isLoading = true
     
     var body: some View {
-        if #available(iOS 16.0, *) {
-            NavigationStack {
-                contentView
-            }
-        } else {
-            NavigationView {
-                contentView
-            }
-            .navigationViewStyle(StackNavigationViewStyle())
-        }
+        contentView
     }
     
     private var contentView: some View {
@@ -62,8 +53,6 @@ struct NetworkInterfacesView: View {
                 }
             }
             .padding(.horizontal)
-            .navigationTitle("LAN")
-            .navigationBarTitleDisplayMode(.inline)
             /*
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {

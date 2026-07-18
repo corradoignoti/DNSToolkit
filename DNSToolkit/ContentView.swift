@@ -9,64 +9,61 @@
 import SwiftUI
 
 struct ContentView: View {
+    @State private var isShowingAbout = false
+
     var body: some View {
         if #available(iOS 16.0, *) {
-            NavigationStack {
-                content
-            }
-            .toolbarBackground(.hidden, for: .navigationBar)
-            .toolbarColorScheme(.light, for: .navigationBar)
+            content
         } else {
-            NavigationView {
-                content
-            }
-            .navigationViewStyle(StackNavigationViewStyle())
+            content
         }
     }
     
     private var content: some View {
-        TabView {
-            DNSLookupView()
-                .tabItem {
-                    Label("DNS", systemImage: "network")
-                }
-            WhoisLookupView()
-                .tabItem {
-                    Label("WHOIS", systemImage: "magnifyingglass")
-                }
-            PingView()
-                .tabItem {
-                    Label("Ping", systemImage: "wave.3.left")
-                }
-            NetworkInterfacesView()
-                .tabItem {
-                    Label("LAN", systemImage: "antenna.radiowaves.left.and.right")
-                }
-            MyIPView()
-                .tabItem {
-                    Label("MyIP", systemImage: "licenseplate")
-                }
-        }
-        .tint(.white)
-        .safeAreaInset(edge: .top) {
+        VStack(spacing: 12) {
             navigationHeader
                 .padding(.horizontal)
                 .padding(.top, 8)
-        }
-        .navigationTitle("DNS Toolkit")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .navigationBarTrailing) {
-                NavigationLink(destination: AboutView()) {
-                    Image(systemName: "questionmark.circle")
-                        .font(.system(size: 17, weight: .semibold))
-                        .foregroundStyle(.primary)
-                }
-                .glassToolbarCapsule()
+
+            TabView {
+                DNSLookupView()
+                    .tabItem {
+                        Label("DNS", systemImage: "network")
+                    }
+                WhoisLookupView()
+                    .tabItem {
+                        Label("WHOIS", systemImage: "magnifyingglass")
+                    }
+                PingView()
+                    .tabItem {
+                        Label("Ping", systemImage: "wave.3.left")
+                    }
+                NetworkInterfacesView()
+                    .tabItem {
+                        Label("LAN", systemImage: "antenna.radiowaves.left.and.right")
+                    }
+                MyIPView()
+                    .tabItem {
+                        Label("MyIP", systemImage: "licenseplate")
+                    }
             }
+            .tint(.white)
         }
-        .toolbarTitleDisplayMode(.inline)
         .background(Color.clear)
+        .sheet(isPresented: $isShowingAbout) {
+            NavigationStack {
+                AboutView()
+                    .toolbar {
+                        ToolbarItem(placement: .topBarTrailing) {
+                            Button("Done") {
+                                isShowingAbout = false
+                            }
+                        }
+                    }
+            }
+            .presentationDetents([.medium, .large])
+            .presentationDragIndicator(.visible)
+        }
     }
 
     private var navigationHeader: some View {
@@ -82,12 +79,21 @@ struct ContentView: View {
                     .font(.headline)
                     .fontWeight(.semibold)
 
-                Text("Liquid glass utilities")
+                Text("whois, ping and much more")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
 
             Spacer()
+
+            Button {
+                isShowingAbout = true
+            } label: {
+                Image(systemName: "questionmark.circle")
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(.primary)
+            }
+            .glassToolbarCapsule()
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 12)

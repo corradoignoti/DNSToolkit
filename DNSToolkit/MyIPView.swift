@@ -13,16 +13,7 @@ struct MyIPView: View {
     @StateObject private var viewModel = IPViewModel()
     
     var body: some View {
-        if #available(iOS 16.0, *) {
-            NavigationStack {
-                content
-            }
-        } else {
-            NavigationView {
-                content
-            }
-            .navigationViewStyle(StackNavigationViewStyle())
-        }
+        content
     }
     
     private var content: some View {
@@ -115,7 +106,6 @@ struct MyIPView: View {
                 Spacer()
             }
             .padding()
-            .navigationTitle("IP Info")
             .onAppear {
                 viewModel.fetchIPInfo()
             }

@@ -14,16 +14,7 @@ struct WhoisLookupView: View {
     @FocusState private var fieldIsFocused: Bool
 
     var body: some View {
-        if #available(iOS 16.0, *) {
-            NavigationStack {
-                contentView
-            }
-        } else {
-            NavigationView {
-                contentView
-            }
-            .navigationViewStyle(StackNavigationViewStyle())
-        }
+        contentView
     }
     
     private var contentView: some View {
@@ -97,9 +88,6 @@ struct WhoisLookupView: View {
             }
             .padding()
         }
-        .navigationTitle("Whois")
-        .navigationBarTitleDisplayMode(.inline)
-
     }
 
     func whoisLookup(query: String) {

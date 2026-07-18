@@ -9,16 +9,7 @@ struct PingView: View {
     @FocusState private var isHostNameFocused: Bool
     
     var body: some View {
-        if #available(iOS 16.0, *) {
-            NavigationStack {
-                contentView
-            }
-        } else {
-            NavigationView {
-                contentView
-            }
-            .navigationViewStyle(StackNavigationViewStyle())
-        }
+        contentView
     }
     
     private var contentView: some View {
@@ -141,9 +132,6 @@ struct PingView: View {
             }
             .padding()
         }
-        .navigationTitle("Ping")
-        .navigationBarTitleDisplayMode(.inline)
-
     }
     
     private var canStartPing: Bool {

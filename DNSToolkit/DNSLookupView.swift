@@ -19,16 +19,7 @@ struct DNSLookupView: View {
     let recordTypes = ["A", "AAAA", "NS", "MX", "TXT"]
 
     var body: some View {
-        if #available(iOS 16.0, *) {
-            NavigationStack {
-                contentView
-            }
-        } else {
-            NavigationView {
-                contentView
-            }
-            .navigationViewStyle(StackNavigationViewStyle())
-        }
+        contentView
     }
     
     private var contentView: some View {
@@ -158,8 +149,6 @@ struct DNSLookupView: View {
                 .animation(.easeInOut, value: didCopyResult)
             }
         }
-        .navigationTitle("DNS Lookup")
-        .navigationBarTitleDisplayMode(.inline)
     }
 
     
