@@ -49,11 +49,12 @@ struct PingView: View {
                             .submitLabel(.next)
                         
                         TextField("ex. google.com or 8.8.8.8", text: $hostname)
-                            .textFieldStyle(RoundedBorderTextFieldStyle())
                             .autocapitalization(.none)
                             .disableAutocorrection(true)
                             .focused($isHostNameFocused)
+                            .glassInput()
                     }
+                    .glassControlSurface()
                     
                     VStack(alignment: .leading, spacing: 12) {
                         Text("Ping type")
@@ -66,6 +67,7 @@ struct PingView: View {
                             }
                         }
                         .pickerStyle(SegmentedPickerStyle())
+                        .glassControlSurface(cornerRadius: 10)
                     }
                     
                     VStack(alignment: .leading, spacing: 12) {
@@ -81,6 +83,7 @@ struct PingView: View {
                                     .fontWeight(.semibold)
                             }
                         }
+                        .glassControlSurface()
                     }
                 }
                 .padding()
@@ -93,12 +96,8 @@ struct PingView: View {
                             Image(systemName: "play.fill")
                             Text("Start")
                         }
-                        .frame(maxWidth: .infinity)
-                        .padding()
-                        .background(canStartPing ? Color.green : Color.gray)
-                        .foregroundColor(.white)
-                        .cornerRadius(10)
                     }
+                    .buttonStyle(GlassFilledButtonStyle(tone: canStartPing ? .success : .neutral))
                     .disabled(!canStartPing)
                     
                     if pingManager.isRunning {
@@ -107,12 +106,8 @@ struct PingView: View {
                                 Image(systemName: "stop.fill")
                                 Text("Stop")
                             }
-                            .frame(maxWidth: .infinity)
-                            .padding()
-                            .background(Color.red)
-                            .foregroundColor(.white)
-                            .cornerRadius(10)
                         }
+                        .buttonStyle(GlassFilledButtonStyle(tone: .danger))
                     }
                 }
                 
@@ -282,6 +277,7 @@ struct ResultRowView: View {
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 4)
+        .glassControlSurface(cornerRadius: 10)
     }
 }
 

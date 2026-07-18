@@ -65,10 +65,8 @@ struct MyIPView: View {
                                 }
                             }) {
                                 Image(systemName: "doc.on.doc")
-                                    .foregroundColor(.blue)
-                                    .padding(.leading, 4)
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(GlassIconButtonStyle(tone: .accent))
                         }
                         
                         if let userAgent = ipInfo.userAgent {
@@ -111,7 +109,7 @@ struct MyIPView: View {
                 Button("Get IP info") {
                     viewModel.fetchIPInfo()
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(GlassFilledButtonStyle(tone: .accent))
                 .disabled(viewModel.isLoading)
                 
                 Spacer()
@@ -154,5 +152,7 @@ struct InfoRow: View {
                 .font(.body)
                 .fontWeight(.medium)
         }
+        .padding(.vertical, 6)
+        .glassControlSurface(cornerRadius: 10)
     }
 }

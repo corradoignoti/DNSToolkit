@@ -159,9 +159,9 @@ struct NetworkInterfaceRow: View {
                     }
                 }) {
                     Image(systemName: showDetails ? "chevron.up" : "chevron.down")
-                        .foregroundColor(.secondary)
                         .font(.system(size: 14, weight: .medium))
                 }
+                .buttonStyle(GlassIconButtonStyle(tone: .neutral))
             }
             
             if showDetails {
@@ -261,9 +261,11 @@ struct DetailRow: View {
             }) {
                 Image(systemName: "doc.on.doc")
                     .font(.caption)
-                    .foregroundColor(.secondary)
             }
+            .buttonStyle(GlassIconButtonStyle(tone: .neutral))
         }
+        .padding(.vertical, 4)
+        .glassControlSurface(cornerRadius: 10)
     }
 }
 

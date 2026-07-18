@@ -74,8 +74,8 @@ struct AboutView: View {
                             Image(systemName: "link")
                             Text("View Source Code on GitHub")
                         }
-                        .foregroundColor(.blue)
                     }
+                    .buttonStyle(GlassFilledButtonStyle(tone: .accent))
                 }
                 .padding()
                 .glass(.regular)
@@ -158,7 +158,6 @@ struct LibraryRow: View {
                 
                 Image(systemName: "arrow.up.right")
                     .font(.caption)
-                    .foregroundColor(.blue)
             }
             .padding(.vertical, 8)
             .padding(.horizontal, 12)
@@ -195,7 +194,6 @@ struct ServiceRow: View {
                 
                 Image(systemName: "arrow.up.right")
                     .font(.caption)
-                    .foregroundColor(.blue)
             }
             .padding(.vertical, 8)
             .padding(.horizontal, 12)

@@ -46,8 +46,6 @@ struct WhoisLookupView: View {
                 VStack(alignment: .leading, spacing: 12){
                     HStack{
                         TextField("Enter domain or IP", text: $query)
-                            .textFieldStyle(RoundedBorderTextFieldStyle())
-                            .padding()
                             .disableAutocorrection(true)
                             .autocapitalization(.none)
                             .submitLabel(.search)
@@ -56,15 +54,18 @@ struct WhoisLookupView: View {
                                 whoisLookup(query: query)
                             }
                             .focused($fieldIsFocused)
+                            .glassInput()
                         
                         Button(action: {
                             query = ""
                             result = ""
                         }) {
                             Image(systemName: "xmark.circle.fill")
-                                .foregroundColor(.gray)
-                        }.disabled(query.isEmpty)
+                        }
+                        .buttonStyle(GlassIconButtonStyle(tone: .neutral))
+                        .disabled(query.isEmpty)
                     }
+                    .glassControlSurface()
                 }
                 .padding()
                 .glass(.regular)
@@ -74,12 +75,7 @@ struct WhoisLookupView: View {
                     fieldIsFocused = false
                     whoisLookup(query: query)
                 }
-                .frame(maxWidth: .infinity)
-                .padding()
-                .background(!query.isEmpty ? Color.green : Color.gray)
-                .foregroundColor(.white)
-                .font(.system(size: 15, weight: Font.Weight.bold))
-                .cornerRadius(10)
+                .buttonStyle(GlassFilledButtonStyle(tone: query.isEmpty ? .neutral : .success))
                 .disabled(query.isEmpty)
             
                 

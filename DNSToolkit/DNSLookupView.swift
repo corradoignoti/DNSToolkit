@@ -52,7 +52,6 @@ struct DNSLookupView: View {
                     VStack(alignment: .leading, spacing: 12){
                         HStack {
                             TextField("Enter hostname", text: $hostname)
-                                .textFieldStyle(RoundedBorderTextFieldStyle())
                                 .autocapitalization(.none)
                                 .disableAutocorrection(true)
                                 .submitLabel(.search)
@@ -61,6 +60,7 @@ struct DNSLookupView: View {
                                     performLookup(host: hostname, type: selectedRecordType)
                                 }
                                 .focused($fieldIsFocused)
+                                .glassInput()
                             
                             
                             Button(action: {
@@ -68,11 +68,12 @@ struct DNSLookupView: View {
                                 result = ""
                             }) {
                                 Image(systemName: "xmark.circle.fill")
-                                    .foregroundColor(.gray)
-                            }.disabled(hostname.isEmpty)
+                            }
+                            .buttonStyle(GlassIconButtonStyle(tone: .neutral))
+                            .disabled(hostname.isEmpty)
                             
                         }
-                        .padding()
+                        .glassControlSurface()
                     
                         Text("Record Type:")
                             .font(.subheadline)
@@ -81,6 +82,7 @@ struct DNSLookupView: View {
                             ForEach(recordTypes, id: \ .self) { Text($0) }
                         }
                         .pickerStyle(SegmentedPickerStyle())
+                        .glassControlSurface(cornerRadius: 10)
                     }
                     .padding()
                     .glass(.regular)
@@ -91,12 +93,7 @@ struct DNSLookupView: View {
                         fieldIsFocused = false
                         performLookup(host: hostname, type: selectedRecordType)
                     }
-                    .frame(maxWidth: .infinity)
-                    .padding()
-                    .background(!hostname.isEmpty ? Color.green : Color.gray)
-                    .foregroundColor(.white)
-                    .font(.system(size: 15, weight: Font.Weight.bold))
-                    .cornerRadius(10)
+                    .buttonStyle(GlassFilledButtonStyle(tone: hostname.isEmpty ? .neutral : .success))
                     .disabled(hostname.isEmpty)
                     
                     // Result view
@@ -121,9 +118,8 @@ struct DNSLookupView: View {
                                     }
                                 }) {
                                     Image(systemName: "doc.on.doc")
-                                        .foregroundColor(.blue)
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(GlassIconButtonStyle(tone: .accent))
                             }
 
                             ScrollView(.vertical) {
