@@ -50,6 +50,9 @@ struct AboutView: View {
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.top, 20)
+                .padding(.bottom, 12)
+                .padding(.horizontal)
+                .glass(.prominent)
                 
                 Divider()
                 
@@ -75,32 +78,7 @@ struct AboutView: View {
                     }
                 }
                 .padding()
-                .background(Color(.systemGray6))
-                .cornerRadius(12)
-                
-                // Open Source Libraries Section
-                /*
-                VStack(alignment: .leading, spacing: 16) {
-                    Label("Open Source Libraries", systemImage: "books.vertical.fill")
-                        .font(.headline)
-                        .foregroundColor(.green)
-                    
-                    Text("This app uses the following open source libraries:")
-                        .font(.subheadline)
-                        .foregroundColor(.secondary)
-                    
-                    VStack(spacing: 12) {
-                        // Placeholder libraries - replace with actual ones
-                        LibraryRow(name: "SwiftyPing",
-                                 description: "HTTP networking library",
-                                 url: "https://github.com/samiyr/SwiftyPing.git")
-                        
-                        // Add more libraries as needed
-                    }
-                }*/
-                .padding()
-                .background(Color(.systemGray6))
-                .cornerRadius(12)
+                .glass(.regular)
                 
                 // Services Section
                 VStack(alignment: .leading, spacing: 16) {
@@ -130,8 +108,7 @@ struct AboutView: View {
                     }
                 }
                 .padding()
-                .background(Color(.systemGray6))
-                .cornerRadius(12)
+                .glass(.regular)
                 
                 // Footer
                 VStack(spacing: 8) {
@@ -144,7 +121,8 @@ struct AboutView: View {
                         .foregroundColor(.secondary)
                 }
                 .frame(maxWidth: .infinity)
-                .padding(.top, 20)
+                .padding()
+                .glass(.subtle)
             }
             .padding()
         }
@@ -184,8 +162,7 @@ struct LibraryRow: View {
             }
             .padding(.vertical, 8)
             .padding(.horizontal, 12)
-            .background(Color(.systemBackground))
-            .cornerRadius(8)
+            .glass(.subtle)
         }
         .buttonStyle(PlainButtonStyle())
     }
@@ -222,8 +199,7 @@ struct ServiceRow: View {
             }
             .padding(.vertical, 8)
             .padding(.horizontal, 12)
-            .background(Color(.systemBackground))
-            .cornerRadius(8)
+            .glass(.subtle)
         }
         .buttonStyle(PlainButtonStyle())
     }

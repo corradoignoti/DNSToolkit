@@ -48,6 +48,8 @@ struct ContentView: View {
                     Label("MyIP", systemImage: "licenseplate")
                 }
         }
+        .padding(8)
+        .glass(.prominent)
         .navigationTitle("DNS Toolkit")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

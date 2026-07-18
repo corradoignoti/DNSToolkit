@@ -52,3 +52,18 @@ Contributions, bug reports, and feature requests are welcome! Please open an iss
 ## Author
 
 Developed by Corrado Ignoti
+
+## Design tokens & Glass style
+
+This branch adds a Liquid-Glass visual theme using iOS system materials. Key details:
+
+- `DNSToolkit/GlassStyle.swift` — provides `GlassModifier`, `GlassBackground` and presets (`.subtle`, `.regular`, `.prominent`). Use `.glass()` on views to apply the effect.
+- The app uses adaptive colors and respects the `Reduce Transparency` accessibility setting: when enabled the material effect falls back to a semi-opaque background for readability.
+- App icons have been added with a glass aesthetic (light/dark variants) under `Assets.xcassets`.
+
+How to test:
+
+1. Run the app on iOS 15+ simulators or devices. The glass background and cards should appear across main screens.
+2. Toggle Settings > Accessibility > Reduce Motion / Reduce Transparency to verify fallbacks.
+3. Check both Light and Dark appearance to confirm adaptive assets.
+

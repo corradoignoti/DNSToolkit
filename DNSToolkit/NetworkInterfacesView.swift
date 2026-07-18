@@ -37,11 +37,13 @@ struct NetworkInterfacesView: View {
                     .fontWeight(.bold)
             }
             .padding(.top)
-            VStack{
+            VStack {
                 Group {
                     if isLoading {
                         ProgressView("Loading interfaces...")
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .padding()
+                            .glass(.regular)
                     } else if interfaces.isEmpty {
                         VStack(spacing: 16) {
                             Image(systemName: "wifi.slash")
@@ -51,20 +53,15 @@ struct NetworkInterfacesView: View {
                                 .font(.headline)
                                 .foregroundColor(.secondary)
                         }
+                        .padding()
+                        .glass(.regular)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                     } else {
-                        List {
-                            ForEach(interfaces.indices, id: \.self) { index in
-                                NetworkInterfaceRow(interface: interfaces[index])
-                            }
-                        }
-                        .refreshable {
-                            loadNetworkInterfaces()
-                        }
-                        .padding(.bottom, 20)
+                        interfacesList
                     }
                 }
             }
+            .padding(.horizontal)
             .navigationTitle("LAN")
             .navigationBarTitleDisplayMode(.inline)
             /*
@@ -78,6 +75,40 @@ struct NetworkInterfacesView: View {
         }
         .onAppear {
             loadNetworkInterfaces()
+        }
+    }
+
+    @ViewBuilder
+    private var interfacesList: some View {
+        if #available(iOS 16.0, *) {
+            List {
+                ForEach(interfaces.indices, id: \.self) { index in
+                    NetworkInterfaceRow(interface: interfaces[index])
+                        .listRowInsets(EdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 0))
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
+                }
+            }
+            .listStyle(.plain)
+            .scrollContentBackground(.hidden)
+            .refreshable {
+                loadNetworkInterfaces()
+            }
+            .padding(.bottom, 20)
+        } else {
+            List {
+                ForEach(interfaces.indices, id: \.self) { index in
+                    NetworkInterfaceRow(interface: interfaces[index])
+                        .listRowInsets(EdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 0))
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
+                }
+            }
+            .listStyle(.plain)
+            .refreshable {
+                loadNetworkInterfaces()
+            }
+            .padding(.bottom, 20)
         }
     }
     
@@ -145,7 +176,8 @@ struct NetworkInterfaceRow: View {
                 .transition(.opacity.combined(with: .slide))
             }
         }
-        .padding(.vertical, 4)
+        .padding()
+        .glass(.regular)
         .contentShape(Rectangle())
         .onTapGesture {
             withAnimation(.easeInOut(duration: 0.3)) {

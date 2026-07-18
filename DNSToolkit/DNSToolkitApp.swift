@@ -11,7 +11,12 @@ import SwiftUI
 struct DNSToolkitApp: App {
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            ZStack {
+                // Global glassy gradient background
+                GlassBackground()
+
+                ContentView()
+            }
         }
     }
 }

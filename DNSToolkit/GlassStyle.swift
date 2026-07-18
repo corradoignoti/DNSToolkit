@@ -11,42 +11,89 @@ struct GlassModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         let corner: CGFloat = 12
-        let opacityColor: Double
-        let material: AnyView
-
-        switch preset {
-        case .subtle:
-            opacityColor = 0.6
-            material = AnyView(.ultraThinMaterial)
-        case .regular:
-            opacityColor = 0.75
-            material = AnyView(.thinMaterial)
-        case .prominent:
-            opacityColor = 0.9
-            material = AnyView(.regularMaterial)
-        }
 
         return Group {
             if UIAccessibility.isReduceTransparencyEnabled {
                 content
-                    .background(Color(.systemBackground).opacity(0.85))
-                    .cornerRadius(corner)
+                    .background(
+                        RoundedRectangle(cornerRadius: corner, style: .continuous)
+                            .fill(Color(.systemBackground).opacity(reducedTransparencyOpacity))
+                    )
                     .overlay(
-                        RoundedRectangle(cornerRadius: corner)
+                        RoundedRectangle(cornerRadius: corner, style: .continuous)
                             .stroke(Color.primary.opacity(0.06), lineWidth: 1)
                     )
             } else {
                 content
                     .background(
-                        material
-                            .cornerRadius(corner)
+                        RoundedRectangle(cornerRadius: corner, style: .continuous)
+                            .fill(material)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: corner, style: .continuous)
+                                    .fill(Color.white.opacity(highlightOpacity))
+                            )
                     )
                     .overlay(
-                        RoundedRectangle(cornerRadius: corner)
-                            .stroke(Color.white.opacity(0.06), lineWidth: 1)
+                        RoundedRectangle(cornerRadius: corner, style: .continuous)
+                            .stroke(Color.white.opacity(borderOpacity), lineWidth: 1)
                     )
-                    .shadow(color: Color.black.opacity(0.06), radius: 8, x: 0, y: 4)
+                    .shadow(color: Color.black.opacity(shadowOpacity), radius: 8, x: 0, y: 4)
             }
+        }
+    }
+
+    private var material: Material {
+        switch preset {
+        case .subtle:
+            return .ultraThinMaterial
+        case .regular:
+            return .thinMaterial
+        case .prominent:
+            return .regularMaterial
+        }
+    }
+
+    private var reducedTransparencyOpacity: Double {
+        switch preset {
+        case .subtle:
+            return 0.72
+        case .regular:
+            return 0.82
+        case .prominent:
+            return 0.9
+        }
+    }
+
+    private var highlightOpacity: Double {
+        switch preset {
+        case .subtle:
+            return 0.03
+        case .regular:
+            return 0.05
+        case .prominent:
+            return 0.08
+        }
+    }
+
+    private var borderOpacity: Double {
+        switch preset {
+        case .subtle:
+            return 0.08
+        case .regular:
+            return 0.12
+        case .prominent:
+            return 0.16
+        }
+    }
+
+    private var shadowOpacity: Double {
+        switch preset {
+        case .subtle:
+            return 0.04
+        case .regular:
+            return 0.08
+        case .prominent:
+            return 0.12
         }
     }
 }

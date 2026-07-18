@@ -1,15 +1,17 @@
 {
   "images" : [
     {
-      "filename" : "DNSToolkitIconv2.png",
+      "filename" : "DNSToolkitIcon_glass.png",
       "idiom" : "universal",
       "scale" : "1x"
     },
     {
+      "filename" : "DNSToolkitIcon_glass@2x.png",
       "idiom" : "universal",
       "scale" : "2x"
     },
     {
+      "filename" : "DNSToolkitIcon_glass@3x.png",
       "idiom" : "universal",
       "scale" : "3x"
     }
