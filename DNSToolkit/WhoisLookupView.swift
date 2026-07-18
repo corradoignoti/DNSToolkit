@@ -67,8 +67,7 @@ struct WhoisLookupView: View {
                     }
                 }
                 .padding()
-                .background(Color(.systemGray6))
-                .cornerRadius(12)
+                .glass(.regular)
                 
                 Button("Lookup WHOIS") {
                     result = "Querying..."
@@ -97,8 +96,7 @@ struct WhoisLookupView: View {
                             .frame(maxWidth: .infinity)
                     }
                     .padding()
-                    .background(Color(.systemGray6))
-                    .cornerRadius(12)
+                    .glass(.regular)
                 }
             }
             .padding()

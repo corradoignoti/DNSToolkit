@@ -84,8 +84,7 @@ struct PingView: View {
                     }
                 }
                 .padding()
-                .background(Color(.systemGray6))
-                .cornerRadius(12)
+                .glass(.regular)
                 
                 // Control Buttons
                 HStack(spacing: 16) {
@@ -135,8 +134,7 @@ struct PingView: View {
                             .multilineTextAlignment(.center)
                     }
                     .padding()
-                    .background(Color(.systemGray6))
-                    .cornerRadius(12)
+                    .glass(.regular)
                 }
                 
                 // Results Section
@@ -197,8 +195,7 @@ struct ResultsView: View {
             }
         }
         .padding()
-        .background(Color(.systemGray6))
-        .cornerRadius(12)
+        .glass(.regular)
     }
 }
 
@@ -230,8 +227,7 @@ struct StatisticsView: View {
             }
         }
         .padding()
-        .background(Color.white)
-        .cornerRadius(10)
+        .glass(.subtle)
     }
 }
 
@@ -254,8 +250,7 @@ struct StatCard: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 8)
-        .background(Color(.systemGray6))
-        .cornerRadius(8)
+        .glass(.subtle)
     }
 }
 

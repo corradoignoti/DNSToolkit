@@ -83,8 +83,7 @@ struct DNSLookupView: View {
                         .pickerStyle(SegmentedPickerStyle())
                     }
                     .padding()
-                    .background(Color(.systemGray6))
-                    .cornerRadius(12)
+                    .glass(.regular)
                     
                     
                     Button("Lookup") {
@@ -140,8 +139,7 @@ struct DNSLookupView: View {
                             }
                         }
                         .padding()
-                        .background(Color(.systemGray6))
-                        .cornerRadius(12)
+                        .glass(.regular)
                     }
                 }
                 .padding()
