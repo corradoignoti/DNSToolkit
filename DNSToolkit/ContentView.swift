@@ -38,6 +38,10 @@ struct ContentView: View {
                     .tabItem {
                         Label("Ping", systemImage: "wave.3.left")
                     }
+                NetMaskView()
+                    .tabItem {
+                        Label("NetMask", systemImage: "point.3.connected.trianglepath.dotted")
+                    }
                 NetworkInterfacesView()
                     .tabItem {
                         Label("LAN", systemImage: "antenna.radiowaves.left.and.right")
