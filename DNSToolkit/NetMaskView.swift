@@ -74,6 +74,9 @@ struct NetMaskView: View {
 
                         NetmaskResultRow(title: "Network address", value: result.networkAddress)
                         NetmaskResultRow(title: "Subnet mask", value: result.subnetMask)
+                        if let providedMaskCIDR = result.providedMaskCIDR {
+                            NetmaskResultRow(title: "CIDR notation (from netmask)", value: providedMaskCIDR)
+                        }
                         NetmaskResultRow(title: "Broadcast address", value: result.broadcastAddress)
                         NetmaskResultRow(title: "Usable host range", value: result.usableHostRange)
                         NetmaskResultRow(title: "IP class", value: result.ipClass)
@@ -138,6 +141,7 @@ private struct NetmaskResultRow: View {
 private struct NetmaskCalculation {
     let networkAddress: String
     let subnetMask: String
+    let providedMaskCIDR: String?
     let broadcastAddress: String
     let usableHostRange: String
     let ipClass: String
@@ -169,17 +173,20 @@ private enum NetmaskCalculator {
         let ip = try parseIPv4(ipRaw)
 
         let prefix: Int
+        let providedMaskCIDR: String?
         if maskRaw.contains(".") {
             let maskUInt = try parseIPv4(maskRaw)
             guard let derivedPrefix = prefixFromMask(maskUInt) else {
                 throw NetmaskCalculatorError.invalidMask
             }
             prefix = derivedPrefix
+            providedMaskCIDR = "/\(derivedPrefix)"
         } else {
             guard let parsedPrefix = Int(maskRaw), (0...32).contains(parsedPrefix) else {
                 throw NetmaskCalculatorError.invalidPrefix
             }
             prefix = parsedPrefix
+            providedMaskCIDR = nil
         }
 
         let mask = maskFromPrefix(prefix)
@@ -189,6 +196,7 @@ private enum NetmaskCalculator {
         return NetmaskCalculation(
             networkAddress: formatIPv4(network),
             subnetMask: formatIPv4(mask),
+            providedMaskCIDR: providedMaskCIDR,
             broadcastAddress: formatIPv4(broadcast),
             usableHostRange: usableRange(network: network, broadcast: broadcast, prefix: prefix),
             ipClass: classify(ip)
