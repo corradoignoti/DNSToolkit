@@ -18,10 +18,11 @@ struct MyIPView: View {
     
     private var content: some View {
         ZStack {
-            VStack(spacing: 20) {
-                
-                // Header
-                VStack(spacing: 8) {
+            ScrollView {
+                VStack(spacing: 20) {
+                    
+                    // Header
+                    VStack(spacing: 8) {
                     Image(systemName: "licenseplate")
                         .font(.system(size: 50))
                         .foregroundColor(.blue)
@@ -104,8 +105,9 @@ struct MyIPView: View {
                 .disabled(viewModel.isLoading)
                 
                 Spacer()
+                }
+                .padding()
             }
-            .padding()
             .onAppear {
                 viewModel.fetchIPInfo()
             }
