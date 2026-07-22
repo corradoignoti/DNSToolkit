@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - New `NetMaskView` to calculate network parameters (subnet mask, network class, binary representation, host counts, etc.) from a given IP address.
+- `NetMaskView` now displays the subnet mask in CIDR notation when applicable.
+
+### Fixed
+- Fixed a scroll layout bug in `MyIPView` where content was cut off by the tab bar.
 
 ## [1.2.0] - 2026-07-20
 
