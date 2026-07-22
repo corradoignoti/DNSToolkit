@@ -1,0 +1,61 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+- New `NetMaskView` to calculate network parameters (subnet mask, network class, binary representation, host counts, etc.) from a given IP address.
+
+## [1.2.0] - 2026-07-20
+
+### Added
+- Liquid-Glass UI styling applied to multiple views (`AboutView`, `NetworkInterfacesView`, etc.) utilizing a new `GlassModifier`.
+- New `GlassStyle` helper to streamline glass effect aesthetics.
+- Styled glass-themed app icons (`DNSToolkitIcon_glass`) and designated color tokens (`AppGlassTop`, `AppGlassBottom`).
+
+### Changed
+- Polished tab bar and navigation chrome for improved aesthetic continuity.
+- Refined internal liquid-glass controls to ensure consistent user experience.
+
+### Fixed
+- UI layout alignment bug resolving overlapping headers and nested navigation.
+
+## [1.1.15] - 2025-07-08
+
+### Added
+- Dynamic retrieval of the app version from the Xcode project file rather than static hardcoding.
+- Copy-to-clipboard functionality on essential IP and DNS field elements.
+- Real application icon display inside the `AboutView`.
+- MIT license inclusion and finalized initial `license.txt` setup.
+
+### Changed
+- Major refactoring to remove external `SwiftyPing` references, transitioning to native, built-in network service layers.
+- Unified repository structure, consolidating `README.md` into the correct root directory.
+- Updated documentation with comprehensive details regarding app capabilities, installation instructions, and privacy policy definitions.
+- Cleaned up open-source library placeholder text in `AboutView`.
+
+### Fixed
+- Fixed UI layout rendering issue and bug when presenting `AboutView` on iPad.
+
+## [1.0.0] - 2025-06-09
+
+### Added
+- First public-ready release of **DNSToolkit**.
+- Comprehensive network tools suite:
+  - DNS lookup (including A, AAAA, MX, TXT, and NS records via DoH).
+  - Raw WHOIS lookup using optimized servers based on IP/domain target types.
+  - Multi-protocol Ping diagnostic tool with support for both TCP and ICMP.
+  - Local Network Interfaces visualization listing active system-level connections.
+  - Public IP address lookup with external provider integration.
+- Intelligent keyboard optimizations (auto-hide on tap-to-dismiss, custom return keys, disabled auto-correct/auto-cap on hostnames).
+- High-quality app asset suite including high-resolution app icons and initial marketing/landing page assets.
+- Integrated MIT license and compliant Privacy Policy draft.
+
+### Fixed
+- Corrected IP address recognition patterns to accurately parse complex network strings.
+- Customized layout adaptation for seamless iPad and iPhone multi-device display support.
+- Fixed layout issues with navigation bars, interactive buttons, and text field inputs.
