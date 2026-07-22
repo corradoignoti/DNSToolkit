@@ -8,6 +8,7 @@ DNS & Whois Toolkit is an open source iOS app that provides essential network to
 - **WHOIS Lookup**: Retrieve WHOIS information for domains and IPv4 addresses, with automatic server selection.
 - **Ping**: Test network reachability using simulated ICMP or TCP pings, with detailed statistics and per-packet results.
 - **Network Interfaces**: List all active network interfaces on your device, including IP addresses and subnet masks.
+- **NetMask**: Calculate network parameters (subnet mask, network class, binary representation, CIDR notation, host counts, etc.) from a given IP address.
 - **My Public IP**: View your public IP address and related connection info, powered by [ifconfig.me](https://ifconfig.me).
 - **Privacy First**: No personal data is collected, stored, or transmitted. All queries are performed locally or via trusted APIs.
 - **Open Source**: Licensed under the MIT License. Contributions are welcome!
@@ -29,6 +30,7 @@ DNS & Whois Toolkit is an open source iOS app that provides essential network to
 - **WHOIS Lookup**: Enter a domain or IPv4 address to retrieve WHOIS information.
 - **Ping**: Enter a hostname or IP, select ping type and packet count, then start the test.
 - **Network Interfaces**: View all local network interfaces and details.
+- **NetMask**: Enter an IP address to calculate its subnet mask, network class, CIDR notation, and available host count.
 - **My Public IP**: Instantly see your public IP and connection metadata.
 
 ## Privacy Policy
