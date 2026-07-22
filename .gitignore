@@ -1,0 +1,58 @@
+# Xcode and Swift .gitignore
+# Co-authored by Gemini CLI
+
+# Xcode build products and caches
+build/
+DerivedData/
+
+# Xcode user-specific files (never commit personal settings/state)
+xcuserdata/
+*.xcuserstate
+*.xcworkspace/xcuserdata/
+*.xcodeproj/xcuserdata/
+*.xcworkspace/xcshareddata/xcschemes/
+*.xcodeproj/xcshareddata/xcschemes/
+*.moved-aside
+*.xccheckout
+*.xcscmblueprint
+
+# Swift Package Manager (SPM)
+.build/
+.swiftpm/xcode/
+# Note: Keeping Package.resolved is generally recommended for apps to lock dependency versions,
+# but if you prefer to ignore it, uncomment the line below:
+# Package.resolved
+
+# Carthage (if used)
+Carthage/Build/
+
+# CocoaPods (if used)
+Pods/
+# If you use CocoaPods, it generates an .xcworkspace. If you want to ignore it:
+# *.xcworkspace
+
+# Fastlane (if used)
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots/
+fastlane/test_output/
+
+# macOS system files
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon\r
+._*
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+
+# Directories potential to contain temporary files
+*.tmp
+*.bak
+*.swp
+*~
