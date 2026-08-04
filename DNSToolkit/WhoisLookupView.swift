@@ -5,7 +5,6 @@
 //  Created by Corrado Ignoti on 31/05/25.
 //
 
-
 import SwiftUI
 
 struct WhoisLookupView: View {

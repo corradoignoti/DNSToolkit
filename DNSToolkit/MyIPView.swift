@@ -8,8 +8,6 @@
 import SwiftUI
 import MapKit
 
-
-
 struct MyIPView: View {
     @StateObject private var viewModel = IPViewModel()
     

@@ -55,14 +55,14 @@ class PingManager: ObservableObject {
     private var startTime: Date?
     
     func startPing(host: String, type: PingType, packetCount: Int) async {
-        // Reset stato
+        // Status reset
         isRunning = true
         results = []
         statistics = nil
         currentSequence = 0
         statusMessage = "Solving..."
         
-        // Verifica risoluzione DNS
+        // Verify DNS resolution
         let isResolved = await DNSResolver.isResolved(host: host)
         
         guard isResolved else {
@@ -74,7 +74,7 @@ class PingManager: ObservableObject {
         statusMessage = "Pinging \(type.rawValue)..."
         startTime = Date()
         
-        // Esegui ping in base al tipo
+        // exec ping based on choosen ping type
         switch type {
         case .icmp:
             await performICMPPing(host: host, count: packetCount)
@@ -89,8 +89,6 @@ class PingManager: ObservableObject {
     }
     
     private func performICMPPing(host: String, count: Int) async {
-        // Simulazione ICMP ping (iOS non permette ICMP raw sockets)
-        // Utilizziamo una simulazione basata su connessioni TCP rapide
         for i in 1...count {
             currentSequence = i
             statusMessage = "Sending ICMP packet \(i)/\(count)..."
@@ -109,9 +107,8 @@ class PingManager: ObservableObject {
             
             results.append(result)
             
-            // Pausa tra i ping
             if i < count {
-                try? await Task.sleep(nanoseconds: 1_000_000_000) // 1 secondo
+                try? await Task.sleep(nanoseconds: 1_000_000_000) // 1 second
             }
         }
     }
@@ -137,13 +134,12 @@ class PingManager: ObservableObject {
             
             // Pausa tra i ping
             if i < count {
-                try? await Task.sleep(nanoseconds: 1_000_000_000) // 1 secondo
+                try? await Task.sleep(nanoseconds: 1_000_000_000) // 1 second
             }
         }
     }
     
     private func simulateICMPPing(host: String) async -> Bool {
-        // Simulazione ICMP usando connessione TCP rapida
         return await performTCPConnection(host: host, port: 80, timeout: 2.0)
     }
     

@@ -81,7 +81,7 @@ struct AboutView: View {
                         .foregroundColor(.secondary)
                     
                     VStack(spacing: 12) {
-                        // Placeholder services - replace with actual ones
+                        // Used services
                         ServiceRow(name: "ifconfig.me",
                                  description: "Gives info about your public IP",
                                  url: "https://ifconfig.me")

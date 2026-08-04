@@ -53,14 +53,6 @@ struct NetworkInterfacesView: View {
                 }
             }
             .padding(.horizontal)
-            /*
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("Update") {
-                        loadNetworkInterfaces()
-                    }
-                }
-            }*/
         }
         .onAppear {
             loadNetworkInterfaces()
