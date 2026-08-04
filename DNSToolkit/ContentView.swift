@@ -44,7 +44,7 @@ struct ContentView: View {
                     }
                 NetMaskView()
                     .tabItem {
-                        Label("NetMask", systemImage: "point.3.connected.trianglepath.dotted")
+                        Label("Netmask calculator", systemImage: "point.3.connected.trianglepath.dotted")
                     }
                 NetworkInterfacesView()
                     .tabItem {
