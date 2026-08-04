@@ -38,6 +38,10 @@ struct ContentView: View {
                     .tabItem {
                         Label("Ping", systemImage: "wave.3.left")
                     }
+                TracerouteView()
+                    .tabItem {
+                        Label("Trace", systemImage: "point.topleft.down.to.point.bottomright.curvepath")
+                    }
                 NetMaskView()
                     .tabItem {
                         Label("NetMask", systemImage: "point.3.connected.trianglepath.dotted")
