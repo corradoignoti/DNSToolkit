@@ -9,9 +9,16 @@ DNS & Whois Toolkit is an open source iOS app that provides essential network to
 - **Ping**: Test network reachability using simulated ICMP or TCP pings, with detailed statistics and per-packet results.
 - **Network Interfaces**: List all active network interfaces on your device, including IP addresses and subnet masks.
 - **NetMask**: Calculate network parameters (subnet mask, network class, binary representation, CIDR notation, host counts, etc.) from a given IP address.
+- **Traceroute**: Trace the network path to a host hop-by-hop, with live progress feedback while the trace runs.
 - **My Public IP**: View your public IP address and related connection info, powered by [ifconfig.me](https://ifconfig.me).
 - **Privacy First**: No personal data is collected, stored, or transmitted. All queries are performed locally or via trusted APIs.
 - **Open Source**: Licensed under the MIT License. Contributions are welcome!
+
+## Requirements
+
+- iOS 18.5+
+- Swift 5.0
+- Xcode 16 or later
 
 ## Installation
 
@@ -20,9 +27,14 @@ DNS & Whois Toolkit is an open source iOS app that provides essential network to
    git clone https://github.com/corradoignoti/DNSToolkit.git
    ```
 2. **Open in Xcode:**
-   - Open `DNSToolkit.xcodeproj` in Xcode (version 14 or later recommended).
+   - Open `DNSToolkit.xcodeproj` in Xcode (version 16 or later recommended).
 3. **Build & Run:**
    - Select your target device or simulator and press `Run`.
+
+   Or from the command line:
+   ```sh
+   xcodebuild -project DNSToolkit.xcodeproj -scheme DNSToolkit -destination 'platform=iOS Simulator,name=iPhone 16' build
+   ```
 
 ## Usage
 
@@ -31,6 +43,7 @@ DNS & Whois Toolkit is an open source iOS app that provides essential network to
 - **Ping**: Enter a hostname or IP, select ping type and packet count, then start the test.
 - **Network Interfaces**: View all local network interfaces and details.
 - **NetMask**: Enter an IP address to calculate its subnet mask, network class, CIDR notation, and available host count.
+- **Traceroute**: Enter a hostname or IP to trace the route to it and view each hop.
 - **My Public IP**: Instantly see your public IP and connection metadata.
 
 ## Privacy Policy
@@ -65,7 +78,7 @@ This branch adds a Liquid-Glass visual theme using iOS system materials. Key det
 
 How to test:
 
-1. Run the app on iOS 15+ simulators or devices. The glass background and cards should appear across main screens.
+1. Run the app on iOS 18.5+ simulators or devices. The glass background and cards should appear across main screens.
 2. Toggle Settings > Accessibility > Reduce Motion / Reduce Transparency to verify fallbacks.
 3. Check both Light and Dark appearance to confirm adaptive assets.
 
