@@ -86,6 +86,10 @@ struct AboutView: View {
                                  description: "Gives info about your public IP",
                                  url: "https://ifconfig.me")
                         
+                        ServiceRow(name: "ipinfo.io",
+                                 description: "Gives IP location of your public IP",
+                                 url: "https://ipinfo.io")
+                        
                         ServiceRow(name: "CloudFlare DNS",
                                  description: "1.1.1.1 DNS",
                                  url: "https://one.one.one.one/dns/")

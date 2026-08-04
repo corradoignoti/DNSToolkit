@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import MapKit
 
 
 
@@ -91,6 +92,10 @@ struct MyIPView: View {
                     }
                     .padding()
                     .glass(.regular)
+
+                    if let geo = viewModel.geoInfo {
+                        LocationCard(geo: geo)
+                    }
                 } else if let errorMessage = viewModel.errorMessage {
                     Text(errorMessage)
                         .foregroundColor(.red)
@@ -126,6 +131,51 @@ struct MyIPView: View {
                 .animation(.easeInOut, value: viewModel.didCopyIP)
             }
         }
+    }
+}
+
+// Shows the IP geolocation details together with a small map, powered by ipinfo.io.
+struct LocationCard: View {
+    let geo: IPGeoResponse
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if !geo.locationSummary.isEmpty {
+                InfoRow(title: "Location", value: geo.locationSummary)
+            }
+
+            if let org = geo.org, !org.isEmpty {
+                InfoRow(title: "Organization", value: org)
+            }
+
+            if let postal = geo.postal, !postal.isEmpty {
+                InfoRow(title: "Postal Code", value: postal)
+            }
+
+            if let timezone = geo.timezone, !timezone.isEmpty {
+                InfoRow(title: "Timezone", value: timezone)
+            }
+
+            if let coordinate = geo.coordinate {
+                Map(initialPosition: .region(
+                    MKCoordinateRegion(
+                        center: coordinate,
+                        span: MKCoordinateSpan(latitudeDelta: 0.2, longitudeDelta: 0.2)
+                    )
+                )) {
+                    Marker(geo.city ?? "Location", coordinate: coordinate)
+                }
+                .frame(height: 200)
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+                .allowsHitTesting(false)
+            }
+
+            Text("Location provided by ipinfo.io")
+                .font(.caption2)
+                .foregroundColor(.secondary)
+        }
+        .padding()
+        .glass(.regular)
     }
 }
 
