@@ -33,6 +33,17 @@ struct TracerouteView: View {
             }
             .padding()
         }
+        .overlay(alignment: .top) {
+            if manager.isRunning {
+                TraceHUD(hopCount: manager.hops.count, destination: manager.resolvedIP)
+                    .padding(.horizontal)
+                    .padding(.top, 8)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+                    // The HUD is purely informational — never intercept touches.
+                    .allowsHitTesting(false)
+            }
+        }
+        .animation(.easeInOut(duration: 0.25), value: manager.isRunning)
     }
 
     // MARK: - Sections
@@ -132,20 +143,15 @@ struct TracerouteView: View {
 
     @ViewBuilder
     private var statusCard: some View {
-        if manager.isRunning || !manager.statusMessage.isEmpty {
-            VStack(spacing: 12) {
-                if manager.isRunning {
-                    ProgressView()
-                        .scaleEffect(1.2)
-                }
-
-                Text(manager.statusMessage)
-                    .font(.subheadline)
-                    .foregroundColor(manager.isRunning ? .blue : .secondary)
-                    .multilineTextAlignment(.center)
-            }
-            .padding()
-            .glass(.regular)
+        // While running, status is shown by the floating HUD at the top of the
+        // view; this card only reports the final result once the trace ends.
+        if !manager.isRunning && !manager.statusMessage.isEmpty {
+            Text(manager.statusMessage)
+                .font(.subheadline)
+                .foregroundColor(.secondary)
+                .multilineTextAlignment(.center)
+                .padding()
+                .glass(.regular)
         }
     }
 
@@ -245,6 +251,44 @@ struct TraceHopRow: View {
     private func rttLabel(_ rtt: TimeInterval?) -> String {
         guard let rtt = rtt else { return "*" }
         return String(format: "%.0f ms", rtt * 1000)
+    }
+}
+
+// MARK: - Traceroute HUD
+/// Floating, non-blocking status indicator shown at the top of the view while a
+/// trace is in progress. Passes touches through to the content beneath it.
+struct TraceHUD: View {
+    let hopCount: Int
+    let destination: String?
+
+    var body: some View {
+        HStack(spacing: 12) {
+            ProgressView()
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Tracing route…")
+                    .font(.subheadline)
+                    .fontWeight(.semibold)
+                    .foregroundColor(.primary)
+
+                Text(subtitle)
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+            }
+
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .glass(.prominent)
+    }
+
+    private var subtitle: String {
+        let hops = "\(hopCount) \(hopCount == 1 ? "hop" : "hops")"
+        if let destination = destination {
+            return "\(destination) · \(hops)"
+        }
+        return hops
     }
 }
 
