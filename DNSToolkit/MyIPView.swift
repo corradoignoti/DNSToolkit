@@ -101,7 +101,7 @@ struct MyIPView: View {
                         .padding()
                 }
                 
-                Button("Get IP info") {
+                Button("Refresh IP info") {
                     viewModel.fetchIPInfo()
                 }
                 .buttonStyle(GlassFilledButtonStyle(tone: .accent))
