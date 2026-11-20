@@ -92,16 +92,20 @@ struct WhoisLookupView: View {
     func whoisLookup(query: String) {
         //let isIP = query.contains(where: { $0.isNumber }) && query.contains(".")
         //let server: String = isIP ? "whois.arin.net" : WhoisServerMap.server(for: query)
-        let isIP = query.isValidIPv4
-        // whois.ripe.net
-        let server: String = isIP ? "whois.ripe.net" : WhoisServerMap.server(for: query)
-        print ("Server: \(server)")
-        print ("Query: \(query)")
-        WhoisService.lookup(query: query, server: server) { rawOutput in
+        let query = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        let handleResult: (String) -> Void = { rawOutput in
             let parsed = parseWhois(rawOutput)
             DispatchQueue.main.async {
                 result = parsed
             }
+        }
+
+        if query.isValidIPv4 || query.isValidIPv6 {
+            // The responsible RIR is resolved through the IANA referral
+            WhoisService.lookupIP(query, completion: handleResult)
+        } else {
+            let server = WhoisServerMap.server(for: query)
+            WhoisService.lookup(query: query, server: server, completion: handleResult)
         }
     }
     

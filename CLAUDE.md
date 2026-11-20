@@ -2,6 +2,11 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Rules
+
+- **Never commit or push** unless the user explicitly asks for it in the current request. Finishing a task is not permission to commit.
+- **Code comments and identifiers (function, type, and variable names) must always be written in English**, even when the prompt is written in another language (e.g. Italian).
+
 ## Project overview
 
 DNS & Whois Toolkit is a native iOS app (SwiftUI, no external dependencies) providing DNS lookup, WHOIS lookup, ping, network interface inspection, subnet/netmask calculation, and public IP lookup. It targets iOS 18.5+, Swift 5.0. Bundle ID: `it.corradoignoti.DNSToolkit`. Single Xcode target: `DNSToolkit`.
@@ -25,7 +30,10 @@ There are no test targets in this project (no `*Tests` directory/target exists) 
 The app is a single SwiftUI module with one `TabView` (`ContentView.swift`) hosting six feature tabs, each following the same loose pattern: a `View` file paired with a plain service/model type that performs the actual networking or system call. There is no shared networking layer, dependency injection, or routing framework — each feature is self-contained.
 
 - **DNS Lookup** (`DNSLookupView.swift` + `DNSResolver.swift`): resolves A/AAAA/CNAME/NS/MX/TXT records via Cloudflare DNS-over-HTTPS (`cloudflare-dns.com/dns-query`, `application/dns-json`). Note: the DoH calls in `DNSResolver` are synchronous-looking wrappers that use `DispatchSemaphore` to block until the `URLSession` completion handler fires — this blocks the calling thread, so these calls must stay off the main thread.
-- **WHOIS Lookup** (`WhoisLookupView.swift` + `WhoisService.swift` + `WhoisServerMap.swift`): opens a raw TCP connection (`Network` framework, port 43) to the WHOIS server selected by TLD via `WhoisServerMap.server(for:)`, falling back to `whois.iana.org`.
+- **WHOIS Lookup** (`WhoisLookupView.swift` + `WhoisService.swift` + `WhoisServerMap.swift`): opens a raw TCP connection (`Network` framework, port 43).
+  - Domains: the server is selected by TLD via `WhoisServerMap.server(for:)`, falling back to `whois.iana.org`.
+  - IP addresses (IPv4 via `isValidIPv4`, IPv6 via `isValidIPv6`): `WhoisService.lookupIP` follows the referral chain instead of using a fixed server — it queries `whois.iana.org`, reads the responsible RIR from the `refer:` field (IPv4) or `whois:` field (IPv6), queries that RIR, and follows one further ARIN `ReferralServer: whois://...` hop for transferred blocks. Do not hardcode a single RIR (e.g. RIPE) for IPs: each RIR only covers its own region.
+  - Responses are decoded as UTF-8, falling back to ISO-8859-1 for servers that don't send valid UTF-8. Some servers (e.g. LACNIC) already send U+FFFD replacement characters on the wire; that can't be fixed client-side.
 - **Ping** (`PingView.swift` + `PingService.swift`): `PingManager` is an `@MainActor ObservableObject` driving simulated ICMP/TCP pings. iOS forbids raw ICMP sockets, so "ICMP" mode is simulated with fast TCP connection attempts (via `NWConnection`) rather than real ICMP echo requests.
 - **Network Interfaces** (`NetworkInterfacesView.swift` + `NetIntService.swift`): enumerates local interfaces using the BSD `getifaddrs`/`getnameinfo` C APIs directly (no higher-level framework).
 - **NetMask** (`NetMaskView.swift`): computes subnet mask, network class, CIDR notation, and host counts from a given IP address entirely locally (no network calls).
