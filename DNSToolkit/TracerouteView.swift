@@ -16,23 +16,22 @@ struct TracerouteView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 20) {
-                header
+            GlassEffectContainer(spacing: 16) {
+                VStack(spacing: 16) {
+                    configurationCard
 
-                configurationCard
+                    controlButtons
 
-                controlButtons
+                    statusCard
 
-                statusCard
-
-                if !manager.hops.isEmpty {
-                    hopsCard
+                    if !manager.hops.isEmpty {
+                        hopsCard
+                    }
                 }
-
-                Spacer(minLength: 20)
+                .padding()
             }
-            .padding()
         }
+        .scrollDismissesKeyboard(.interactively)
         .overlay(alignment: .top) {
             if manager.isRunning {
                 TraceHUD(hopCount: manager.hops.count, destination: manager.resolvedIP)
@@ -48,97 +47,69 @@ struct TracerouteView: View {
 
     // MARK: - Sections
 
-    private var header: some View {
-        VStack(spacing: 8) {
-            Image(systemName: "point.topleft.down.to.point.bottomright.curvepath")
-                .font(.system(size: 50))
-                .foregroundColor(.blue)
-
-            Text("Traceroute")
-                .font(.title2)
-                .fontWeight(.bold)
-        }
-        .padding(.top)
-    }
-
     private var configurationCard: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text("Configuration")
-                .font(.headline)
-                .foregroundColor(.primary)
+        VStack(alignment: .leading, spacing: 14) {
+            Text("Hostname or IP")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
 
-            VStack(alignment: .leading, spacing: 12) {
-                Text("Hostname or IP")
-                    .font(.subheadline)
-                    .foregroundColor(.secondary)
+            TextField("ex. google.com or 8.8.8.8", text: $hostname)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .keyboardType(.URL)
+                .focused($isHostNameFocused)
+                .submitLabel(.go)
+                .onSubmit(startTrace)
+                .glassInput()
 
-                TextField("ex. google.com or 8.8.8.8", text: $hostname)
-                    .autocapitalization(.none)
-                    .disableAutocorrection(true)
-                    .focused($isHostNameFocused)
-                    .submitLabel(.go)
-                    .onSubmit(startTrace)
-                    .glassInput()
-            }
-            .glassControlSurface()
-
-            VStack(alignment: .leading, spacing: 12) {
-                Text("Maximum hops")
-                    .font(.subheadline)
-                    .foregroundColor(.secondary)
-
+            VStack(spacing: 6) {
                 Stepper(value: $maxHops, in: 1...64) {
                     HStack {
                         Text("Max hops")
                         Spacer()
                         Text("\(maxHops)")
                             .fontWeight(.semibold)
+                            .monospacedDigit()
                     }
                 }
-                .glassControlSurface()
-            }
 
-            VStack(alignment: .leading, spacing: 12) {
-                Text("Probes per hop")
-                    .font(.subheadline)
-                    .foregroundColor(.secondary)
+                Divider()
 
                 Stepper(value: $probesPerHop, in: 1...5) {
                     HStack {
-                        Text("Probes")
+                        Text("Probes per hop")
                         Spacer()
                         Text("\(probesPerHop)")
                             .fontWeight(.semibold)
+                            .monospacedDigit()
                     }
                 }
-                .glassControlSurface()
             }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 8)
+            .glassControlSurface()
         }
         .padding()
         .glass(.regular)
     }
 
     private var controlButtons: some View {
-        HStack(spacing: 16) {
+        HStack(spacing: 12) {
             Button(action: startTrace) {
-                HStack {
-                    Image(systemName: "play.fill")
-                    Text("Start")
-                }
+                Label("Start", systemImage: "play.fill")
             }
             .buttonStyle(GlassFilledButtonStyle(tone: canStart ? .success : .neutral))
             .disabled(!canStart)
 
             if manager.isRunning {
                 Button(action: manager.stop) {
-                    HStack {
-                        Image(systemName: "stop.fill")
-                        Text("Stop")
-                    }
+                    Label("Stop", systemImage: "stop.fill")
                 }
                 .buttonStyle(GlassFilledButtonStyle(tone: .danger))
+                .transition(.scale.combined(with: .opacity))
             }
         }
+        .animation(.smooth, value: manager.isRunning)
     }
 
     @ViewBuilder
@@ -150,6 +121,7 @@ struct TracerouteView: View {
                 .font(.subheadline)
                 .foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
                 .padding()
                 .glass(.regular)
         }
@@ -201,7 +173,8 @@ struct TraceHopRow: View {
             Text("\(hop.ttl)")
                 .font(.headline)
                 .fontWeight(.bold)
-                .foregroundColor(.blue)
+                .foregroundStyle(Color.accentColor)
+                .monospacedDigit()
                 .frame(minWidth: 28, alignment: .trailing)
 
             VStack(alignment: .leading, spacing: 4) {
@@ -278,9 +251,9 @@ struct TraceHUD: View {
 
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, 16)
+        .padding(.horizontal, 18)
         .padding(.vertical, 12)
-        .glass(.prominent)
+        .glassEffect(.regular.tint(Color.accentColor.opacity(0.15)), in: Capsule(style: .continuous))
     }
 
     private var subtitle: String {

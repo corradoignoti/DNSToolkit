@@ -16,35 +16,17 @@ struct MyIPView: View {
     }
     
     private var content: some View {
-        ZStack {
-            ScrollView {
-                VStack(spacing: 20) {
-                    
-                    // Header
-                    VStack(spacing: 8) {
-                    Image(systemName: "licenseplate")
-                        .font(.system(size: 50))
-                        .foregroundColor(.blue)
-                    
-                    Text("My public IP")
-                        .font(.title2)
-                        .fontWeight(.bold)
-                    
-                    Text("Info provided by ifconfig.me")
-                        .font(.caption2)
-                    
-                }
-                .padding(.top)
-                
-                
+        ScrollView {
+            VStack(spacing: 16) {
                 if viewModel.isLoading {
                     ProgressView("Loading info...")
-                        .progressViewStyle(CircularProgressViewStyle())
+                        .padding()
+                        .glass(.regular)
                 } else if let ipInfo = viewModel.ipInfo {
-                    VStack(alignment: .leading, spacing: 10) {
-                        HStack {
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack(spacing: 10) {
                             InfoRow(title: "IP Address", value: ipInfo.ipAddr)
-                            Button(action: {
+                            Button {
                                 UIPasteboard.general.string = ipInfo.ipAddr
                                 withAnimation {
                                     viewModel.didCopyIP = true
@@ -54,39 +36,44 @@ struct MyIPView: View {
                                         viewModel.didCopyIP = false
                                     }
                                 }
-                            }) {
+                            } label: {
                                 Image(systemName: "doc.on.doc")
                             }
                             .buttonStyle(GlassIconButtonStyle(tone: .accent))
+                            .accessibilityLabel("Copy IP address")
                         }
-                        
+
                         if let userAgent = ipInfo.userAgent {
                             InfoRow(title: "User Agent", value: userAgent)
                         }
-                        
+
                         if let port = ipInfo.port {
                             InfoRow(title: "Port", value: port)
                         }
-                        
+
                         if let method = ipInfo.method {
                             InfoRow(title: "Method", value: method)
                         }
-                        
+
                         if let encoding = ipInfo.encoding {
                             InfoRow(title: "Encoding", value: encoding)
                         }
-                        
+
                         if let via = ipInfo.via {
                             InfoRow(title: "Via", value: via)
                         }
-                        
+
                         if let forwarded = ipInfo.forwarded {
                             InfoRow(title: "Forwarded", value: forwarded)
                         }
-                        
+
                         if let language = ipInfo.language {
                             InfoRow(title: "Language", value: language)
                         }
+
+                        Text("Info provided by ifconfig.me")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
                     }
                     .padding()
                     .glass(.regular)
@@ -96,39 +83,33 @@ struct MyIPView: View {
                     }
                 } else if let errorMessage = viewModel.errorMessage {
                     Text(errorMessage)
-                        .foregroundColor(.red)
+                        .foregroundStyle(.red)
                         .multilineTextAlignment(.center)
                         .padding()
+                        .glass(.regular)
                 }
-                
-                Button("Refresh IP info") {
+
+                Button {
                     viewModel.fetchIPInfo()
+                } label: {
+                    Label("Refresh IP info", systemImage: "arrow.clockwise")
                 }
                 .buttonStyle(GlassFilledButtonStyle(tone: .accent))
                 .disabled(viewModel.isLoading)
-                
-                Spacer()
-                }
-                .padding()
             }
-            .onAppear {
-                viewModel.fetchIPInfo()
-            }
-            
+            .padding()
+        }
+        .onAppear {
+            viewModel.fetchIPInfo()
+        }
+        .overlay(alignment: .bottom) {
             if viewModel.didCopyIP {
-                VStack {
-                    Spacer()
-                    Text("Copied to clipboard!")
-                        .padding()
-                        .background(Color.black.opacity(0.8))
-                        .foregroundColor(.white)
-                        .cornerRadius(10)
-                        .transition(.opacity)
-                        .padding(.bottom, 50)
-                }
-                .animation(.easeInOut, value: viewModel.didCopyIP)
+                GlassToast(message: "Copied to clipboard!")
+                    .padding(.bottom, 24)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
+        .animation(.easeInOut, value: viewModel.didCopyIP)
     }
 }
 
@@ -163,8 +144,8 @@ struct LocationCard: View {
                 )) {
                     Marker(geo.city ?? "Location", coordinate: coordinate)
                 }
-                .frame(height: 200)
-                .clipShape(RoundedRectangle(cornerRadius: 12))
+                .frame(height: 180)
+                .clipShape(RoundedRectangle(cornerRadius: GlassMetrics.rowCornerRadius, style: .continuous))
                 .allowsHitTesting(false)
             }
 
@@ -177,22 +158,25 @@ struct LocationCard: View {
     }
 }
 
-// Vista helper per mostrare le informazioni
+// Compact label/value row. The title sits above the value so long values
+// (e.g. the user agent) wrap cleanly on small screens such as the iPhone mini.
 struct InfoRow: View {
     let title: String
     let value: String
-    
+
     var body: some View {
-        HStack {
-            Text(title + ":")
-                .font(.headline)
-                .foregroundColor(.secondary)
-            Spacer()
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title)
+                .font(.caption)
+                .foregroundStyle(.secondary)
             Text(value)
-                .font(.body)
+                .font(.callout)
                 .fontWeight(.medium)
+                .textSelection(.enabled)
         }
-        .padding(.vertical, 6)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
         .glassControlSurface(cornerRadius: 10)
     }
 }

@@ -18,75 +18,60 @@ struct WhoisLookupView: View {
     
     private var contentView: some View {
         ScrollView {
-            VStack (spacing: 8) {
-                
-                // Header
-                VStack(spacing: 8) {
-                    Image(systemName: "magnifyingglass")
-                        .font(.system(size: 50))
-                        .foregroundColor(.blue)
-                    
-                    Text("Whois")
-                        .font(.title2)
-                        .fontWeight(.bold)
-                }
-                .padding(.top)
-                
-                // Input section
-                VStack(alignment: .leading, spacing: 12){
-                    HStack{
+            GlassEffectContainer(spacing: 16) {
+                VStack(spacing: 16) {
+                    // Input section
+                    HStack(spacing: 10) {
                         TextField("Enter domain or IP", text: $query)
-                            .disableAutocorrection(true)
-                            .autocapitalization(.none)
+                            .autocorrectionDisabled()
+                            .textInputAutocapitalization(.never)
                             .submitLabel(.search)
                             .keyboardType(.URL)
                             .onSubmit {
-                                whoisLookup(query: query)
+                                lookup()
                             }
                             .focused($fieldIsFocused)
                             .glassInput()
-                        
-                        Button(action: {
+
+                        Button {
                             query = ""
                             result = ""
-                        }) {
-                            Image(systemName: "xmark.circle.fill")
+                        } label: {
+                            Image(systemName: "xmark")
                         }
                         .buttonStyle(GlassIconButtonStyle(tone: .neutral))
                         .disabled(query.isEmpty)
-                    }
-                    .glassControlSurface()
-                }
-                .padding()
-                .glass(.regular)
-                
-                Button("Lookup WHOIS") {
-                    result = "Querying..."
-                    fieldIsFocused = false
-                    whoisLookup(query: query)
-                }
-                .buttonStyle(GlassFilledButtonStyle(tone: query.isEmpty ? .neutral : .success))
-                .disabled(query.isEmpty)
-            
-                
-                
-                if !result.isEmpty {
-                    VStack(alignment: .leading, spacing: 16) {
-                        Text(result)
-                            .padding()
-                            .font(.system(size: 14, design: .monospaced))
-                            .textSelection(.enabled)
-                            .onTapGesture {
-                                fieldIsFocused = false
-                            }
-                            .frame(maxWidth: .infinity)
+                        .accessibilityLabel("Clear")
                     }
                     .padding()
                     .glass(.regular)
+
+                    Button("Lookup WHOIS") {
+                        lookup()
+                    }
+                    .buttonStyle(GlassFilledButtonStyle(tone: query.isEmpty ? .neutral : .success))
+                    .disabled(query.isEmpty)
+
+                    if !result.isEmpty {
+                        Text(result)
+                            .font(.system(.footnote, design: .monospaced))
+                            .textSelection(.enabled)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding()
+                            .glass(.regular)
+                    }
                 }
+                .padding()
             }
-            .padding()
         }
+        .scrollDismissesKeyboard(.interactively)
+    }
+
+    private func lookup() {
+        guard !query.isEmpty else { return }
+        result = "Querying..."
+        fieldIsFocused = false
+        whoisLookup(query: query)
     }
 
     func whoisLookup(query: String) {
