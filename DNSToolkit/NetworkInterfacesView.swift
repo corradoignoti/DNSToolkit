@@ -17,86 +17,43 @@ struct NetworkInterfacesView: View {
     }
     
     private var contentView: some View {
-        VStack(spacing: 20) {
-            VStack(spacing: 8) {
-                Image(systemName: "antenna.radiowaves.left.and.right")
-                    .font(.system(size: 50))
-                    .foregroundColor(.blue)
-                
-                Text("Network interfaces")
-                    .font(.title2)
-                    .fontWeight(.bold)
+        Group {
+            if isLoading {
+                ProgressView("Loading interfaces...")
+                    .padding()
+                    .glass(.regular)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else if interfaces.isEmpty {
+                ContentUnavailableView("Found no interfaces", systemImage: "wifi.slash")
+            } else {
+                interfacesList
             }
-            .padding(.top)
-            VStack {
-                Group {
-                    if isLoading {
-                        ProgressView("Loading interfaces...")
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                            .padding()
-                            .glass(.regular)
-                    } else if interfaces.isEmpty {
-                        VStack(spacing: 16) {
-                            Image(systemName: "wifi.slash")
-                                .font(.system(size: 50))
-                                .foregroundColor(.gray)
-                            Text("Found no interfaces")
-                                .font(.headline)
-                                .foregroundColor(.secondary)
-                        }
-                        .padding()
-                        .glass(.regular)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    } else {
-                        interfacesList
-                    }
-                }
-            }
-            .padding(.horizontal)
         }
         .onAppear {
             loadNetworkInterfaces()
         }
     }
 
-    @ViewBuilder
     private var interfacesList: some View {
-        if #available(iOS 16.0, *) {
-            List {
-                ForEach(interfaces.indices, id: \.self) { index in
-                    NetworkInterfaceRow(interface: interfaces[index])
-                        .listRowInsets(EdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 0))
-                        .listRowBackground(Color.clear)
-                        .listRowSeparator(.hidden)
-                }
+        List {
+            ForEach(interfaces.indices, id: \.self) { index in
+                NetworkInterfaceRow(interface: interfaces[index])
+                    .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
             }
-            .listStyle(.plain)
-            .scrollContentBackground(.hidden)
-            .refreshable {
-                loadNetworkInterfaces()
-            }
-            .padding(.bottom, 20)
-        } else {
-            List {
-                ForEach(interfaces.indices, id: \.self) { index in
-                    NetworkInterfaceRow(interface: interfaces[index])
-                        .listRowInsets(EdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 0))
-                        .listRowBackground(Color.clear)
-                        .listRowSeparator(.hidden)
-                }
-            }
-            .listStyle(.plain)
-            .refreshable {
-                loadNetworkInterfaces()
-            }
-            .padding(.bottom, 20)
+        }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .refreshable {
+            loadNetworkInterfaces()
         }
     }
-    
+
     private func loadNetworkInterfaces() {
         isLoading = true
         
-        // Esegui l'enumerazione in background per non bloccare l'UI
+        // Enumerate in the background so the UI is not blocked
         DispatchQueue.global(qos: .userInitiated).async {
             let networkInterfaces = EnumerateNetworkInterfaces.enumerate()
             
@@ -119,7 +76,7 @@ struct NetworkInterfaceRow: View {
                     HStack {
                         Image(systemName: interfaceIcon)
                             .foregroundColor(interfaceColor)
-                            .font(.system(size: 18))
+                            .font(.headline)
                         
                         Text(interface.name)
                             .font(.headline)
@@ -127,7 +84,7 @@ struct NetworkInterfaceRow: View {
                     }
                     
                     Text(interface.ip)
-                        .font(.subheadline)
+                        .font(.system(.subheadline, design: .monospaced))
                         .foregroundColor(.primary)
                         .textSelection(.enabled)
                 }
@@ -140,7 +97,7 @@ struct NetworkInterfaceRow: View {
                     }
                 }) {
                     Image(systemName: showDetails ? "chevron.up" : "chevron.down")
-                        .font(.system(size: 14, weight: .medium))
+                        .font(.footnote.weight(.semibold))
                 }
                 .buttonStyle(GlassIconButtonStyle(tone: .neutral))
             }
@@ -148,7 +105,7 @@ struct NetworkInterfaceRow: View {
             if showDetails {
                 VStack(alignment: .leading, spacing: 6) {
                     Divider()
-                        .padding(.vertical, 4)
+                        .padding(.vertical, 2)
                     
                     DetailRow(label: "IP Address", value: interface.ip)
                     DetailRow(label: "Subnet Mask", value: interface.netmask)
@@ -208,13 +165,13 @@ struct NetworkInterfaceRow: View {
         case let name where name.contains("en") && !name.contains("tun"):
             return "Ethernet"
         case let name where name.contains("cellular") || name.contains("pdp"):
-            return "Cellulare"
+            return "Cellular"
         case let name where name.contains("lo"):
             return "Loopback"
         case let name where name.contains("tun") || name.contains("vpn"):
             return "VPN/Tunnel"
         default:
-            return "Sconosciuto"
+            return "Unknown"
         }
     }
 }
@@ -228,10 +185,10 @@ struct DetailRow: View {
             Text(label)
                 .font(.caption)
                 .foregroundColor(.secondary)
-                .frame(width: 80, alignment: .leading)
+                .frame(minWidth: 80, alignment: .leading)
             
             Text(value)
-                .font(.caption)
+                .font(.system(.caption, design: .monospaced))
                 .foregroundColor(.primary)
                 .textSelection(.enabled)
             
@@ -245,12 +202,14 @@ struct DetailRow: View {
             }
             .buttonStyle(GlassIconButtonStyle(tone: .neutral))
         }
+        .padding(.leading, 12)
+        .padding(.trailing, 4)
         .padding(.vertical, 4)
         .glassControlSurface(cornerRadius: 10)
     }
 }
 
-// Preview per SwiftUI Canvas
+// SwiftUI canvas preview
 struct NetworkInterfacesView_Previews: PreviewProvider {
     static var previews: some View {
         NetworkInterfacesView()

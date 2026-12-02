@@ -9,7 +9,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project overview
 
-DNS & Whois Toolkit is a native iOS app (SwiftUI, no external dependencies) providing DNS lookup, WHOIS lookup, ping, traceroute, network interface inspection, subnet/netmask calculation, and public IP lookup. It targets iOS 18.5+, Swift 5.0. Bundle ID: `it.corradoignoti.DNSToolkit`. Single Xcode target: `DNSToolkit`.
+DNS & Whois Toolkit is a native iOS app (SwiftUI, no external dependencies) providing DNS lookup, WHOIS lookup, ping, traceroute, network interface inspection, subnet/netmask calculation, and public IP lookup. It targets iOS 26.0+ (native Liquid Glass APIs), Swift 5.0. Bundle ID: `it.corradoignoti.DNSToolkit`. Single Xcode target: `DNSToolkit`.
 
 ## Commands
 
@@ -17,7 +17,7 @@ Build and run via Xcode (`DNSToolkit.xcodeproj`), or from the command line:
 
 ```sh
 # Build for the simulator
-xcodebuild -project DNSToolkit.xcodeproj -scheme DNSToolkit -destination 'platform=iOS Simulator,name=iPhone 16' build
+xcodebuild -project DNSToolkit.xcodeproj -scheme DNSToolkit -destination 'platform=iOS Simulator,name=iPhone 17' build
 
 # List available schemes/targets
 xcodebuild -list
@@ -27,7 +27,7 @@ There are no test targets in this project (no `*Tests` directory/target exists) 
 
 ## Architecture
 
-The app is a single SwiftUI module with one `TabView` (`ContentView.swift`) hosting seven feature tabs (DNS, WHOIS, Ping, Trace, Netmask calculator, LAN, MyIP), each following the same loose pattern: a `View` file paired with a plain service/model type that performs the actual networking or system call. There is no shared networking layer, dependency injection, or routing framework — each feature is self-contained.
+The app is a single SwiftUI module with one `TabView` (`ContentView.swift`, iOS 26 `Tab` API, `.tabBarMinimizeBehavior(.onScrollDown)`) hosting five tabs: DNS, WHOIS, Ping, Trace and Network. The Network tab (`NetworkToolsView.swift`) groups MyIP, LAN and the Netmask calculator behind a segmented picker. Each tab is wrapped in `ToolScreen` (in `GlassStyle.swift`), which provides its own `NavigationStack`, large title, shared background and the About toolbar button/sheet. Feature views therefore must not draw their own title header. Each feature follows the same loose pattern: a `View` file paired with a plain service/model type that performs the actual networking or system call. There is no shared networking layer, dependency injection, or routing framework — each feature is self-contained.
 
 - **DNS Lookup** (`DNSLookupView.swift` + `DNSResolver.swift`): resolves A/AAAA/CNAME/NS/MX/TXT records via Cloudflare DNS-over-HTTPS (`cloudflare-dns.com/dns-query`, `application/dns-json`). Note: the DoH calls in `DNSResolver` are synchronous-looking wrappers that use `DispatchSemaphore` to block until the `URLSession` completion handler fires — this blocks the calling thread, so these calls must stay off the main thread.
 - **WHOIS Lookup** (`WhoisLookupView.swift` + `WhoisService.swift` + `WhoisServerMap.swift`): opens a raw TCP connection (`Network` framework, port 43).
@@ -43,13 +43,16 @@ The app is a single SwiftUI module with one `TabView` (`ContentView.swift`) host
 
 ### Shared UI: Liquid Glass styling
 
-`GlassStyle.swift` defines the app's visual language and is used across nearly every view:
-- `GlassModifier` (`.glass(.subtle | .regular | .prominent)`) — translucent material backgrounds.
-- `.glassInput()`, `.glassControlSurface()`, `.glassToolbarCapsule()` — modifiers for text fields, cards, and toolbar buttons.
-- `GlassFilledButtonStyle` / `GlassIconButtonStyle` — button styles parameterized by `GlassControlTone` (`.accent`, `.success`, `.danger`, `.neutral`).
-- `GlassBackground` — the app-wide gradient background applied once in `DNSToolkitApp.swift`.
+`GlassStyle.swift` wraps the native iOS 26 Liquid Glass APIs (`glassEffect`, `GlassEffectContainer`) and is used across nearly every view:
+- `.glass(.regular | .prominent)` — Liquid Glass cards; `.glass(.subtle)` is a non-glass adaptive system fill meant for surfaces nested inside a glass card (avoid glass on glass).
+- `.glassInput()` — capsule text field surface; it sets an explicit `.tint(.accentColor)` so the caret stays visible (an App Store review reported an unreadable white caret when a global `.tint(.white)` was applied).
+- `.glassControlSurface()` — neutral fill for rows/steppers inside cards (no padding; call sites add it).
+- `GlassFilledButtonStyle` / `GlassIconButtonStyle` — tinted interactive glass buttons parameterized by `GlassControlTone` (`.accent`, `.success`, `.danger`, `.neutral`).
+- `GlassToast`, `GlassBackground` (gradient + soft color blobs so glass has something to refract), `ToolScreen`.
 
-All of these respect `UIAccessibility.isReduceTransparencyEnabled`, falling back to semi-opaque solid backgrounds when the user has Reduce Transparency enabled. When adding new UI, reuse these modifiers/styles rather than introducing ad hoc backgrounds, and preserve the reduced-transparency fallback behavior. Custom tab bar/navigation bar chrome (blur materials, tint colors) is configured imperatively in `DNSToolkitApp.init()` via `UITabBarAppearance`/`UINavigationBarAppearance`, not in SwiftUI view modifiers.
+Native glass adapts to Reduce Transparency / Increase Contrast on its own and the non-glass surfaces use adaptive system fills, so no manual `UIAccessibility` fallback is needed. Tab bar and navigation bar use the system Liquid Glass chrome: do not reintroduce `UITabBarAppearance`/`UINavigationBarAppearance` overrides or a global `.tint(.white)`.
+
+Typography: use Dynamic Type text styles (`.callout`, `.footnote`, `.system(.callout, design: .monospaced)`, ...) rather than fixed point sizes, so results stay readable on small devices (iPhone mini) and scale with the user's text size.
 
 Color tokens for the glass gradient (`AppGlassTop`, `AppGlassBottom`) and `AccentColor`/`AppColorSet` live in `Assets.xcassets`.
 

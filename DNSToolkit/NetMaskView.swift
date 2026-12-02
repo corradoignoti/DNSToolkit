@@ -15,16 +15,11 @@ struct NetMaskView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 16) {
-                header
-
                 VStack(alignment: .leading, spacing: 12) {
-                    Text("Input")
-                        .font(.headline)
-
                     HStack(spacing: 10) {
                         TextField("ex. 192.168.1.15/24 or 192.168.1.15/255.255.255.0", text: $rawInput)
-                            .autocapitalization(.none)
-                            .disableAutocorrection(true)
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled()
                             .keyboardType(.numbersAndPunctuation)
                             .submitLabel(.done)
                             .focused($isInputFocused)
@@ -38,12 +33,12 @@ struct NetMaskView: View {
                             result = nil
                             errorMessage = ""
                         } label: {
-                            Image(systemName: "xmark.circle.fill")
+                            Image(systemName: "xmark")
                         }
                         .buttonStyle(GlassIconButtonStyle(tone: .neutral))
                         .disabled(rawInput.isEmpty)
+                        .accessibilityLabel("Clear")
                     }
-                    .glassControlSurface()
 
                     Text("Supported formats: `IP/prefix`, `IP/netmask`, `IP netmask`, `IP prefix`")
                         .font(.caption)
@@ -85,26 +80,10 @@ struct NetMaskView: View {
                     .glass(.regular)
                 }
 
-                Spacer(minLength: 20)
             }
             .padding()
-            .onTapGesture {
-                isInputFocused = false
-            }
         }
-    }
-
-    private var header: some View {
-        VStack(spacing: 8) {
-            Image(systemName: "point.3.connected.trianglepath.dotted")
-                .font(.system(size: 48))
-                .foregroundStyle(.blue)
-
-            Text("Netmask Calculator")
-                .font(.title2)
-                .fontWeight(.bold)
-        }
-        .padding(.top)
+        .scrollDismissesKeyboard(.interactively)
     }
 
     private func runCalculation() {
@@ -130,10 +109,12 @@ private struct NetmaskResultRow: View {
                 .foregroundStyle(.secondary)
 
             Text(value)
-                .font(.system(.body, design: .monospaced))
+                .font(.system(.callout, design: .monospaced))
+                .textSelection(.enabled)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(10)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
         .glassControlSurface(cornerRadius: 10)
     }
 }

@@ -22,16 +22,16 @@ struct AboutView: View {
     
     private var contentView: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
+            VStack(alignment: .leading, spacing: 16) {
                 // App Info Section
                 VStack(alignment: .center, spacing: 12) {
                     Image("dnstoolkiticon")
                         .resizable()
-                        .frame(width: 100, height: 100)
-                        .clipShape(RoundedRectangle(cornerRadius: 20))
+                        .frame(width: 88, height: 88)
+                        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
                     
                     Text("DNS & Whois Toolkit")
-                        .font(.title)
+                        .font(.title2)
                         .fontWeight(.bold)
                     
                     Text("\(appVersion)")
@@ -43,8 +43,6 @@ struct AboutView: View {
                 .padding(.bottom, 12)
                 .padding(.horizontal)
                 .glass(.prominent)
-                
-                Divider()
                 
                 // Open Source Section
                 VStack(alignment: .leading, spacing: 16) {
@@ -120,6 +118,7 @@ struct AboutView: View {
             }
             .padding()
         }
+        .background { GlassBackground() }
         .navigationTitle("About")
         .navigationBarTitleDisplayMode(.large)
     }

@@ -23,81 +23,62 @@ struct DNSLookupView: View {
     }
     
     private var contentView: some View {
-        ZStack {
-            ScrollView {
-                VStack (spacing: 8){
-                    
-                    // Header
-                    VStack(spacing: 8) {
-                        Image(systemName: "network")
-                            .font(.system(size: 50))
-                            .foregroundColor(.blue)
-                        
-                        Text("DNS Lookup")
-                            .font(.title2)
-                            .fontWeight(.bold)
-                    }
-                    .padding(.top)
-                    
+        ScrollView {
+            GlassEffectContainer(spacing: 16) {
+                VStack(spacing: 16) {
                     // Input section
-                    VStack(alignment: .leading, spacing: 12){
-                        HStack {
+                    VStack(alignment: .leading, spacing: 12) {
+                        HStack(spacing: 10) {
                             TextField("Enter hostname", text: $hostname)
-                                .autocapitalization(.none)
-                                .disableAutocorrection(true)
+                                .textInputAutocapitalization(.never)
+                                .autocorrectionDisabled()
                                 .submitLabel(.search)
                                 .keyboardType(.URL)
                                 .onSubmit {
-                                    performLookup(host: hostname, type: selectedRecordType)
+                                    lookup()
                                 }
                                 .focused($fieldIsFocused)
                                 .glassInput()
-                            
-                            
-                            Button(action: {
+
+                            Button {
                                 hostname = ""
                                 result = ""
-                            }) {
-                                Image(systemName: "xmark.circle.fill")
+                            } label: {
+                                Image(systemName: "xmark")
                             }
                             .buttonStyle(GlassIconButtonStyle(tone: .neutral))
                             .disabled(hostname.isEmpty)
-                            
+                            .accessibilityLabel("Clear")
                         }
-                        .glassControlSurface()
-                    
-                        Text("Record Type:")
+
+                        Text("Record Type")
                             .font(.subheadline)
-                            .foregroundColor(.secondary)
+                            .foregroundStyle(.secondary)
+
                         Picker("Record Type", selection: $selectedRecordType) {
-                            ForEach(recordTypes, id: \ .self) { Text($0) }
+                            ForEach(recordTypes, id: \.self) { Text($0) }
                         }
-                        .pickerStyle(SegmentedPickerStyle())
-                        .glassControlSurface(cornerRadius: 10)
+                        .pickerStyle(.segmented)
                     }
                     .padding()
                     .glass(.regular)
-                    
-                    
+
                     Button("Lookup") {
-                        result = "Querying..."
-                        fieldIsFocused = false
-                        performLookup(host: hostname, type: selectedRecordType)
+                        lookup()
                     }
                     .buttonStyle(GlassFilledButtonStyle(tone: hostname.isEmpty ? .neutral : .success))
                     .disabled(hostname.isEmpty)
-                    
+
                     // Result view
-                    if !result.isEmpty{
-                        VStack(alignment: .leading, spacing: 16) {
+                    if !result.isEmpty {
+                        VStack(alignment: .leading, spacing: 12) {
                             HStack {
                                 Text("Results")
                                     .font(.headline)
-                                    .foregroundColor(.primary)
 
                                 Spacer()
 
-                                Button(action: {
+                                Button {
                                     UIPasteboard.general.string = result
                                     withAnimation {
                                         didCopyResult = true
@@ -107,51 +88,45 @@ struct DNSLookupView: View {
                                             didCopyResult = false
                                         }
                                     }
-                                }) {
+                                } label: {
                                     Image(systemName: "doc.on.doc")
                                 }
                                 .buttonStyle(GlassIconButtonStyle(tone: .accent))
+                                .accessibilityLabel("Copy results")
                             }
 
-                            ScrollView(.vertical) {
-                                Text(result)
-                                    .font(.system(size: 20, design: .monospaced))
-                                    .textSelection(.enabled)
-                                    .frame(maxWidth: .infinity, alignment: .leading)
-                                    .padding(.vertical, 4)
-                            }
-                            .frame(minHeight: 150)
-                            .onTapGesture {
-                                fieldIsFocused = false
-                            }
+                            Text(result)
+                                .font(.system(.callout, design: .monospaced))
+                                .textSelection(.enabled)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(12)
+                                .glass(.subtle)
                         }
                         .padding()
                         .glass(.regular)
                     }
                 }
                 .padding()
-                .onTapGesture {
-                    fieldIsFocused = false
-                }
-            }
-
-            if didCopyResult {
-                VStack {
-                    Spacer()
-                    Text("Copied to clipboard!")
-                        .padding()
-                        .background(Color.black.opacity(0.8))
-                        .foregroundColor(.white)
-                        .cornerRadius(10)
-                        .transition(.opacity)
-                        .padding(.bottom, 50)
-                }
-                .animation(.easeInOut, value: didCopyResult)
             }
         }
+        .scrollDismissesKeyboard(.interactively)
+        .overlay(alignment: .bottom) {
+            if didCopyResult {
+                GlassToast(message: "Copied to clipboard!")
+                    .padding(.bottom, 24)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
+        .animation(.easeInOut, value: didCopyResult)
     }
 
-    
+    private func lookup() {
+        guard !hostname.isEmpty else { return }
+        result = "Querying..."
+        fieldIsFocused = false
+        performLookup(host: hostname, type: selectedRecordType)
+    }
+
     func performLookup(host: String, type: String) {
         DispatchQueue.global().async {
             var output = ""
