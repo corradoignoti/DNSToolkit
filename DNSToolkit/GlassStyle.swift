@@ -167,38 +167,32 @@ struct GlassToast: View {
     }
 }
 
-/// App-wide background. Liquid Glass refracts what sits behind it, so the
-/// gradient carries a few soft color accents rather than being flat.
+/// App-wide background: a vivid mesh gradient (iOS 26 wallpaper style) that
+/// gives the Liquid Glass surfaces colorful content to refract. It has dedicated
+/// light and dark palettes.
 struct GlassBackground: View {
+    @Environment(\.colorScheme) private var colorScheme
+
     var body: some View {
-        ZStack {
-            LinearGradient(
-                colors: [Color("AppGlassTop"), Color("AppGlassBottom")],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-
-            GeometryReader { proxy in
-                let size = proxy.size
-                Circle()
-                    .fill(Color.blue.opacity(0.22))
-                    .frame(width: size.width * 0.9)
-                    .blur(radius: 80)
-                    .position(x: size.width * 0.1, y: size.height * 0.12)
-
-                Circle()
-                    .fill(Color.teal.opacity(0.18))
-                    .frame(width: size.width * 0.8)
-                    .blur(radius: 90)
-                    .position(x: size.width * 0.95, y: size.height * 0.55)
-
-                Circle()
-                    .fill(Color.indigo.opacity(0.16))
-                    .frame(width: size.width * 0.9)
-                    .blur(radius: 100)
-                    .position(x: size.width * 0.2, y: size.height * 0.95)
-            }
-        }
+        let dark = colorScheme == .dark
+        MeshGradient(
+            width: 3,
+            height: 3,
+            points: [
+                [0, 0], [0.5, 0], [1, 0],
+                [0, 0.5], [0.6, 0.45], [1, 0.5],
+                [0, 1], [0.5, 1], [1, 1]
+            ],
+            colors: dark ? [
+                .init(red: 0.05, green: 0.10, blue: 0.30), .init(red: 0.10, green: 0.15, blue: 0.40), .init(red: 0.02, green: 0.25, blue: 0.35),
+                .init(red: 0.15, green: 0.08, blue: 0.35), .init(red: 0.05, green: 0.20, blue: 0.40), .init(red: 0.00, green: 0.30, blue: 0.35),
+                .init(red: 0.04, green: 0.05, blue: 0.15), .init(red: 0.10, green: 0.05, blue: 0.25), .init(red: 0.02, green: 0.12, blue: 0.20)
+            ] : [
+                .init(red: 0.55, green: 0.75, blue: 1.00), .init(red: 0.70, green: 0.80, blue: 1.00), .init(red: 0.55, green: 0.90, blue: 0.95),
+                .init(red: 0.75, green: 0.70, blue: 1.00), .init(red: 0.85, green: 0.90, blue: 1.00), .init(red: 0.60, green: 0.92, blue: 0.90),
+                .init(red: 0.90, green: 0.85, blue: 1.00), .init(red: 0.80, green: 0.88, blue: 1.00), .init(red: 0.75, green: 0.95, blue: 0.95)
+            ]
+        )
         .ignoresSafeArea()
     }
 }

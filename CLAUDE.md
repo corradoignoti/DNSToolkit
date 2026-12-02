@@ -48,13 +48,13 @@ The app is a single SwiftUI module with one `TabView` (`ContentView.swift`, iOS 
 - `.glassInput()` — capsule text field surface; it sets an explicit `.tint(.accentColor)` so the caret stays visible (an App Store review reported an unreadable white caret when a global `.tint(.white)` was applied).
 - `.glassControlSurface()` — neutral fill for rows/steppers inside cards (no padding; call sites add it).
 - `GlassFilledButtonStyle` / `GlassIconButtonStyle` — tinted interactive glass buttons parameterized by `GlassControlTone` (`.accent`, `.success`, `.danger`, `.neutral`).
-- `GlassToast`, `GlassBackground` (gradient + soft color blobs so glass has something to refract), `ToolScreen`.
+- `GlassToast`, `GlassBackground` (vivid `MeshGradient` with separate light/dark palettes, so glass has colorful content to refract), `ToolScreen`.
 
 Native glass adapts to Reduce Transparency / Increase Contrast on its own and the non-glass surfaces use adaptive system fills, so no manual `UIAccessibility` fallback is needed. Tab bar and navigation bar use the system Liquid Glass chrome: do not reintroduce `UITabBarAppearance`/`UINavigationBarAppearance` overrides or a global `.tint(.white)`.
 
 Typography: use Dynamic Type text styles (`.callout`, `.footnote`, `.system(.callout, design: .monospaced)`, ...) rather than fixed point sizes, so results stay readable on small devices (iPhone mini) and scale with the user's text size.
 
-Color tokens for the glass gradient (`AppGlassTop`, `AppGlassBottom`) and `AccentColor`/`AppColorSet` live in `Assets.xcassets`.
+The background mesh colors are defined in code in `GlassBackground`; `AccentColor`/`AppColorSet` live in `Assets.xcassets`.
 
 ## Networking notes
 
