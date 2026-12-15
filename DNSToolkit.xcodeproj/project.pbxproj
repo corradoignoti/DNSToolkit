@@ -13,6 +13,7 @@
 /* Begin PBXFileReference section */
 		A849B5612E166EE70021B349 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
 		A89AA6C82DF0724400BF6F12 /* DNSToolkit.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DNSToolkit.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C0F1A0012F00000000000001 /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Base.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -51,9 +52,18 @@
 			isa = PBXGroup;
 			children = (
 				A849B5612E166EE70021B349 /* README.md */,
+				C0F1A0022F00000000000001 /* Config */,
 				FA7014F52DEB210000EE67B6 /* DNSToolkit */,
 				A89AA6C82DF0724400BF6F12 /* DNSToolkit.app */,
 			);
+			sourceTree = "<group>";
+		};
+		C0F1A0022F00000000000001 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				C0F1A0012F00000000000001 /* Base.xcconfig */,
+			);
+			path = Config;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -141,6 +151,7 @@
 /* Begin XCBuildConfiguration section */
 		FA7014FC2DEB210300EE67B6 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = C0F1A0012F00000000000001 /* Base.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -204,6 +215,7 @@
 		};
 		FA7014FD2DEB210300EE67B6 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = C0F1A0012F00000000000001 /* Base.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;

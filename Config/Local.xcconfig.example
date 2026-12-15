@@ -1,0 +1,9 @@
+// Local.xcconfig.example
+// Copy this file to Local.xcconfig (git-ignored) and set your own
+// Apple Developer Team ID to sign the app for devices.
+//
+// Do not set the team from Xcode's "Signing & Capabilities" pane: that
+// writes DEVELOPMENT_TEAM into project.pbxproj, overriding this file and
+// putting the Team ID back into the repository.
+
+DEVELOPMENT_TEAM =

@@ -1,0 +1,9 @@
+// Base.xcconfig
+// Shared build settings for the DNSToolkit project (all configurations).
+//
+// Personal signing settings (e.g. DEVELOPMENT_TEAM) live in Local.xcconfig,
+// which is git-ignored. Copy Local.xcconfig.example to Local.xcconfig and
+// fill in your Apple Developer Team ID. The include is optional, so the
+// project still builds for the simulator without it.
+
+#include? "Local.xcconfig"

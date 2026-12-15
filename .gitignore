@@ -56,3 +56,6 @@ Icon\r
 *.bak
 *.swp
 *~
+
+# Local build settings (personal signing Team ID)
+Config/Local.xcconfig
