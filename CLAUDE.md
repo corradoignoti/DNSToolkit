@@ -23,6 +23,8 @@ xcodebuild -project DNSToolkit.xcodeproj -scheme DNSToolkit -destination 'platfo
 xcodebuild -list
 ```
 
+Code signing: `DEVELOPMENT_TEAM` is intentionally absent from `project.pbxproj`. The project's Debug/Release configurations use `Config/Base.xcconfig` as base configuration, which does `#include? "Local.xcconfig"`; `Config/Local.xcconfig` (git-ignored, template in `Config/Local.xcconfig.example`) holds the personal Team ID. Never add `DEVELOPMENT_TEAM` (or any Team ID) to `project.pbxproj` or other tracked files; if it shows up in a diff (e.g. after setting the team in Xcode's Signing pane), remove it before committing.
+
 There are no test targets in this project (no `*Tests` directory/target exists) and no separate lint config beyond the `.trunk` tooling defaults. When adding non-trivial logic, prefer verifying it by building and running in the simulator rather than assuming a test target exists.
 
 ## Architecture

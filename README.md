@@ -42,6 +42,24 @@ The app is organized in five tabs: **DNS**, **WHOIS**, **Ping**, **Trace** and *
    xcodebuild -project DNSToolkit.xcodeproj -scheme DNSToolkit -destination 'platform=iOS Simulator,name=iPhone 17' build
    ```
 
+### Code signing
+
+The Apple Developer Team ID is not stored in the repository. Signing settings are read from `Config/Base.xcconfig`, which optionally includes a git-ignored `Config/Local.xcconfig`.
+
+To run on a physical device:
+
+```sh
+cp Config/Local.xcconfig.example Config/Local.xcconfig
+```
+
+then set your own Team ID in `Config/Local.xcconfig`:
+
+```
+DEVELOPMENT_TEAM = YOUR_TEAM_ID
+```
+
+Building for the simulator works without this file. Do not pick the team from Xcode's *Signing & Capabilities* pane: that writes `DEVELOPMENT_TEAM` into `project.pbxproj`, overriding the xcconfig and committing your Team ID.
+
 ## Usage
 
 - **DNS**: Enter a hostname and select the record type to query DNS records.
