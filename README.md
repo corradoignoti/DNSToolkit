@@ -1,24 +1,30 @@
 # DNS & Whois Toolkit
 
-DNS & Whois Toolkit is an open source iOS app that provides essential network tools for DNS lookups, WHOIS queries, ping tests, network interface inspection, and public IP information. Built with SwiftUI and native iOS components, it offers a fast, accessible, and privacy-friendly experience for network professionals and enthusiasts.
+DNS & Whois Toolkit is an open source iOS app that provides essential network tools for DNS lookups, WHOIS queries, ping tests, traceroute, network interface inspection, subnet calculation, and public IP information. Built with SwiftUI and native iOS 26 Liquid Glass components, with no third-party dependencies, it offers a fast, accessible, and privacy-friendly experience for network professionals and enthusiasts.
 
 ## Features
 
+The app is organized in five tabs: **DNS**, **WHOIS**, **Ping**, **Trace** and **Network**.
+
 - **DNS Lookup**: Query A, AAAA, NS, MX, TXT, and CNAME records using DNS over HTTPS (Cloudflare).
-- **WHOIS Lookup**: Retrieve WHOIS information for domains and IPv4 addresses, with automatic server selection.
-- **Ping**: Test network reachability using simulated ICMP or TCP pings, with detailed statistics and per-packet results.
-- **Network Interfaces**: List all active network interfaces on your device, including IP addresses and subnet masks.
-- **NetMask**: Calculate network parameters (subnet mask, network class, binary representation, CIDR notation, host counts, etc.) from a given IP address.
-- **Traceroute**: Trace the network path to a host hop-by-hop, with live progress feedback while the trace runs.
-- **My Public IP**: View your public IP address and related connection info, powered by [ifconfig.me](https://ifconfig.me).
+- **WHOIS Lookup**: Retrieve WHOIS information for domains and IPv4/IPv6 addresses over raw TCP (port 43).
+  - Domains: the WHOIS server is selected automatically by TLD, falling back to `whois.iana.org`.
+  - IP addresses: the app follows the IANA referral chain to the responsible regional registry (RIPE, ARIN, APNIC, LACNIC, AFRINIC), including ARIN referrals for transferred blocks.
+- **Ping**: Test network reachability using simulated ICMP or TCP pings, with detailed statistics and per-packet results. (iOS does not allow raw ICMP sockets, so "ICMP" mode is simulated with fast TCP connection attempts.)
+- **Traceroute**: Trace the network path to a host hop-by-hop using real ICMP echo requests with increasing TTL, with per-hop response times, best-effort reverse DNS and live progress feedback while the trace runs (IPv4 only).
+- **Network**: A single tab grouping three tools behind a segmented control:
+  - **My IP**: View your public IP address, connection details and approximate location on a map, powered by [ifconfig.me](https://ifconfig.me).
+  - **LAN**: List all active network interfaces on your device, including IP addresses and subnet masks.
+  - **Netmask**: Calculate network parameters (subnet mask, network and broadcast address, usable host range, network class, binary representation, CIDR notation, host counts) entirely on-device.
+- **Liquid Glass design**: Native iOS 26 Liquid Glass interface in light and dark mode, with Dynamic Type text that stays readable on small devices such as iPhone mini.
 - **Privacy First**: No personal data is collected, stored, or transmitted. All queries are performed locally or via trusted APIs.
 - **Open Source**: Licensed under the MIT License. Contributions are welcome!
 
 ## Requirements
 
-- iOS 18.5+
+- iOS 26.0+
 - Swift 5.0
-- Xcode 16 or later
+- Xcode 26 or later
 
 ## Installation
 
@@ -27,24 +33,42 @@ DNS & Whois Toolkit is an open source iOS app that provides essential network to
    git clone https://github.com/corradoignoti/DNSToolkit.git
    ```
 2. **Open in Xcode:**
-   - Open `DNSToolkit.xcodeproj` in Xcode (version 16 or later recommended).
+   - Open `DNSToolkit.xcodeproj` in Xcode 26 or later.
 3. **Build & Run:**
    - Select your target device or simulator and press `Run`.
 
    Or from the command line:
    ```sh
-   xcodebuild -project DNSToolkit.xcodeproj -scheme DNSToolkit -destination 'platform=iOS Simulator,name=iPhone 16' build
+   xcodebuild -project DNSToolkit.xcodeproj -scheme DNSToolkit -destination 'platform=iOS Simulator,name=iPhone 17' build
    ```
 
 ## Usage
 
-- **DNS Lookup**: Enter a hostname and select the record type to query DNS records.
-- **WHOIS Lookup**: Enter a domain or IPv4 address to retrieve WHOIS information.
+- **DNS**: Enter a hostname and select the record type to query DNS records.
+- **WHOIS**: Enter a domain, IPv4 or IPv6 address to retrieve WHOIS information.
 - **Ping**: Enter a hostname or IP, select ping type and packet count, then start the test.
-- **Network Interfaces**: View all local network interfaces and details.
-- **NetMask**: Enter an IP address to calculate its subnet mask, network class, CIDR notation, and available host count.
-- **Traceroute**: Enter a hostname or IP to trace the route to it and view each hop.
-- **My Public IP**: Instantly see your public IP and connection metadata.
+- **Trace**: Enter a hostname or IP to trace the route to it and view each hop.
+- **Network**: Pick a tool from the segmented control:
+  - **My IP**: Instantly see your public IP, connection metadata and its location on the map.
+  - **LAN**: View all local network interfaces and details.
+  - **Netmask**: Enter an address in one of the supported formats (`IP/prefix`, `IP/netmask`, `IP netmask`, `IP prefix`) to calculate its network parameters.
+
+## Design: Liquid Glass
+
+The UI is built on the native iOS 26 Liquid Glass APIs (`glassEffect`, `GlassEffectContainer`), wrapped in `DNSToolkit/GlassStyle.swift`:
+
+- `.glass(.regular | .prominent)` applies Liquid Glass cards; `.glass(.subtle)` is a non-glass adaptive fill for surfaces nested inside a glass card.
+- `.glassInput()` and `.glassControlSurface()` style text fields and rows; `GlassFilledButtonStyle` / `GlassIconButtonStyle` provide tinted glass buttons.
+- `GlassBackground` draws a vivid `MeshGradient` with separate light and dark palettes, so the glass has colorful content to refract.
+- `ToolScreen` wraps each tab with its own navigation stack, large title, shared background and About button.
+
+Tab bar and navigation bar use the system Liquid Glass chrome, and the tab bar minimizes while scrolling. Native glass automatically adapts to the Reduce Transparency and Increase Contrast accessibility settings.
+
+How to test:
+
+1. Run the app on an iOS 26 simulator or device.
+2. Toggle Settings > Accessibility > Display & Text Size > Reduce Transparency / Increase Contrast to verify the glass adapts.
+3. Check both Light and Dark appearance and larger Dynamic Type sizes.
 
 ## Privacy Policy
 
@@ -58,7 +82,7 @@ This project is licensed under the [MIT License](DNSToolkit/license.txt).
 
 - [ifconfig.me](https://ifconfig.me) for public IP info
 - [Cloudflare DNS](https://one.one.one.one/dns/) for DNS over HTTPS
-- Various public WHOIS servers
+- [IANA](https://www.iana.org/) and the regional internet registries, plus various public WHOIS servers
 
 ## Contributing
 
@@ -67,18 +91,3 @@ Contributions, bug reports, and feature requests are welcome! Please open an iss
 ## Author
 
 Developed by Corrado Ignoti
-
-## Design tokens & Glass style
-
-This branch adds a Liquid-Glass visual theme using iOS system materials. Key details:
-
-- `DNSToolkit/GlassStyle.swift` — provides `GlassModifier`, `GlassBackground` and presets (`.subtle`, `.regular`, `.prominent`). Use `.glass()` on views to apply the effect.
-- The app uses adaptive colors and respects the `Reduce Transparency` accessibility setting: when enabled the material effect falls back to a semi-opaque background for readability.
-- App icons have been added with a glass aesthetic (light/dark variants) under `Assets.xcassets`.
-
-How to test:
-
-1. Run the app on iOS 18.5+ simulators or devices. The glass background and cards should appear across main screens.
-2. Toggle Settings > Accessibility > Reduce Motion / Reduce Transparency to verify fallbacks.
-3. Check both Light and Dark appearance to confirm adaptive assets.
-
