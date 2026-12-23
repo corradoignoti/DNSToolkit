@@ -1,10 +1,12 @@
-// Renders the DNSToolkit app icon ("hops and signal" concept) in its three
-// appearances (light, dark, tinted) as opaque 1024x1024 PNGs.
+// Renders the DNSToolkit app icon ("hops and signal" concept) as opaque
+// 1024x1024 PNGs:
+// - AppIcon.appiconset: light, dark and tinted appearances.
+// - dnstoolkiticon.imageset: the light appearance at 1x/2x/3x, shown in AboutView.
 //
 // Usage (from the repository root):
-//   swift Design/AppIcon/render_icon.swift DNSToolkit/Assets.xcassets/AppIcon.appiconset
+//   swift Design/AppIcon/render_icon.swift DNSToolkit/Assets.xcassets
 //
-// Output file names match the ones referenced by AppIcon.appiconset/Contents.json.
+// Output file names match the ones referenced by each set's Contents.json.
 import CoreGraphics
 import Foundation
 import ImageIO
@@ -72,7 +74,13 @@ func render(_ name: String, _ p: Palette, to url: URL) {
     CGImageDestinationFinalize(dest)
 }
 
-let outDir = URL(fileURLWithPath: CommandLine.arguments[1])
+let assetsDir = URL(fileURLWithPath: CommandLine.arguments[1])
+let appIconDir = assetsDir.appendingPathComponent("AppIcon.appiconset")
 for (name, p) in palettes {
-    render(name, p, to: outDir.appendingPathComponent("DNSToolkitIcon_glass_\(name).png"))
+    render(name, p, to: appIconDir.appendingPathComponent("DNSToolkitIcon_glass_\(name).png"))
+}
+
+let aboutIconDir = assetsDir.appendingPathComponent("dnstoolkiticon.imageset")
+for suffix in ["", "@2x", "@3x"] {
+    render("light", palettes["light"]!, to: aboutIconDir.appendingPathComponent("DNSToolkitIcon_glass\(suffix).png"))
 }
