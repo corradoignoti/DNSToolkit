@@ -48,6 +48,18 @@
     <!-- WHOIS -->
     <string name="whois_query_label">Domain or IP address</string>
     <string name="whois_lookup">Lookup WHOIS</string>
+    <string name="whois_server">Answered by</string>
+    <string name="whois_raw_response">Raw response</string>
+    <string name="whois_copy_response">Copy response</string>
+    <string name="whois_no_summary">No known fields found: see the raw response.</string>
+    <string name="whois_field_registrar">Registrar</string>
+    <string name="whois_field_organization">Organization</string>
+    <string name="whois_field_net_range">Address range</string>
+    <string name="whois_field_country">Country</string>
+    <string name="whois_field_created">Created</string>
+    <string name="whois_field_updated">Updated</string>
+    <string name="whois_field_expires">Expires</string>
+    <string name="whois_field_name_servers">Name servers</string>
 
     <!-- My IP -->
     <string name="myip_refresh">Refresh IP info</string>

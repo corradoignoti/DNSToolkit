@@ -11,6 +11,9 @@ import java.nio.ByteBuffer
 import java.nio.charset.CharacterCodingException
 import java.nio.charset.CodingErrorAction
 
+/** A WHOIS answer together with the server that gave it. */
+data class WhoisResponse(val server: String, val text: String)
+
 /** WHOIS over raw TCP port 43 (no HTTP API), ported from the iOS WhoisService. */
 object WhoisService {
     private const val PORT = 43
@@ -18,21 +21,30 @@ object WhoisService {
     private const val READ_TIMEOUT_MS = 20_000
 
     /** Domains go to the server for their TLD; IP addresses follow the registry referral chain. */
-    suspend fun lookup(query: String): String = withContext(Dispatchers.IO) {
+    suspend fun lookup(query: String): WhoisResponse = withContext(Dispatchers.IO) {
         val trimmed = query.trim()
-        if (isIpAddress(trimmed)) lookupIp(trimmed) else query(trimmed, WhoisServerMap.server(trimmed))
+        if (isIpAddress(trimmed)) {
+            lookupIp(trimmed)
+        } else {
+            val server = WhoisServerMap.server(trimmed)
+            WhoisResponse(server, query(trimmed, server))
+        }
     }
 
     /**
      * IANA tells which RIR (ARIN, RIPE, APNIC, LACNIC, AFRINIC) manages the block, then the RIR is
      * queried. ARIN may in turn refer to another RIR for transferred blocks (one more hop).
      */
-    private fun lookupIp(ip: String): String {
+    private fun lookupIp(ip: String): WhoisResponse {
         val ianaResponse = query(ip, WhoisServerMap.DEFAULT_SERVER)
-        val rir = referralServer(ianaResponse) ?: return ianaResponse
+        val rir = referralServer(ianaResponse) ?: return WhoisResponse(WhoisServerMap.DEFAULT_SERVER, ianaResponse)
         val rirResponse = query(ip, rir)
         val next = referralServer(rirResponse)
-        return if (next != null && !next.equals(rir, ignoreCase = true)) query(ip, next) else rirResponse
+        return if (next != null && !next.equals(rir, ignoreCase = true)) {
+            WhoisResponse(next, query(ip, next))
+        } else {
+            WhoisResponse(rir, rirResponse)
+        }
     }
 
     /** Sends one query and reads the whole response. Blocking. */
