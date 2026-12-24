@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DNS Toolkit</string>
+    <string name="tab_dns">DNS</string>
+    <string name="tab_whois">WHOIS</string>
+    <string name="tab_ping">Ping</string>
+    <string name="tab_trace">Trace</string>
+    <string name="tab_network">Network</string>
+    <string name="action_about">About</string>
+    <string name="placeholder_coming_soon">Coming soon</string>
+</resources>
