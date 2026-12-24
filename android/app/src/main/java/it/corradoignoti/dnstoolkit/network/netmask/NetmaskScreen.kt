@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -121,7 +122,8 @@ fun NetmaskScreen(modifier: Modifier = Modifier) {
 @Composable
 private fun BitsCard(prefix: Int) {
     val colors = MaterialTheme.colorScheme
-    val description = stringResource(R.string.netmask_bits_description, prefix, 32 - prefix)
+    val description = pluralStringResource(R.plurals.netmask_network_bits_description, prefix, prefix) + ", " +
+        pluralStringResource(R.plurals.netmask_host_bits_description, 32 - prefix, 32 - prefix)
     AppCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.netmask_bits_title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
@@ -153,8 +155,8 @@ private fun BitsCard(prefix: Int) {
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            Legend(colors.primary, stringResource(R.string.netmask_network_bits, prefix))
-            Legend(BrandOrange, stringResource(R.string.netmask_host_bits, 32 - prefix))
+            Legend(colors.primary, pluralStringResource(R.plurals.netmask_network_bits, prefix, prefix))
+            Legend(BrandOrange, pluralStringResource(R.plurals.netmask_host_bits, 32 - prefix, 32 - prefix))
         }
     }
 }

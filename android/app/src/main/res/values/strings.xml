@@ -130,9 +130,22 @@
     <string name="netmask_input_label">IP address</string>
     <string name="netmask_prefix_length">Prefix</string>
     <string name="netmask_bits_title">32 bits</string>
-    <string name="netmask_bits_description">%1$d network bits, %2$d host bits</string>
-    <string name="netmask_network_bits">Network · %1$d bits</string>
-    <string name="netmask_host_bits">Host · %1$d bits</string>
+    <plurals name="netmask_network_bits_description">
+        <item quantity="one">%d network bit</item>
+        <item quantity="other">%d network bits</item>
+    </plurals>
+    <plurals name="netmask_host_bits_description">
+        <item quantity="one">%d host bit</item>
+        <item quantity="other">%d host bits</item>
+    </plurals>
+    <plurals name="netmask_network_bits">
+        <item quantity="one">Network · %d bit</item>
+        <item quantity="other">Network · %d bits</item>
+    </plurals>
+    <plurals name="netmask_host_bits">
+        <item quantity="one">Host · %d bit</item>
+        <item quantity="other">Host · %d bits</item>
+    </plurals>
     <string name="netmask_network">Network</string>
     <string name="netmask_wildcard">Wildcard</string>
     <string name="netmask_first_host">First host</string>
