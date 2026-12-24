@@ -8,8 +8,18 @@
 import Foundation
 import Network
 
+/// A WHOIS answer, together with the server that gave it (the last one in a referral chain).
+struct WhoisResponse {
+    let server: String
+    let text: String
+    /// True when `text` is a connection error message rather than a server answer.
+    var isError = false
+}
+
 class WhoisService {
-    static func lookup(query: String, server: String = "whois.verisign-grs.com", completion: @escaping (String) -> Void) {
+    static func lookup(query: String, server: String = "whois.verisign-grs.com", completion: @escaping (WhoisResponse) -> Void) {
+        let finish: (String) -> Void = { text in completion(WhoisResponse(server: server, text: text)) }
+        let fail: (String) -> Void = { message in completion(WhoisResponse(server: server, text: message, isError: true)) }
         let connection = NWConnection(host: NWEndpoint.Host(server), port: 43, using: .tcp)
 
         connection.stateUpdateHandler = { state in
@@ -19,14 +29,14 @@ class WhoisService {
                 let data = queryWithCRLF.data(using: .utf8)!
                 connection.send(content: data, completion: .contentProcessed({ error in
                     if let error = error {
-                        completion("Send error: \(error.localizedDescription)")
+                        fail("Send error: \(error.localizedDescription)")
                         connection.cancel()
                     }
                 }))
-                receiveResponse(connection: connection, completion: completion)
+                receiveResponse(connection: connection, completion: finish, failure: fail)
 
             case .failed(let error):
-                completion("Connection failed: \(error.localizedDescription)")
+                fail("Connection failed: \(error.localizedDescription)")
                 connection.cancel()
 
             default:
@@ -40,14 +50,14 @@ class WhoisService {
     /// Looks up an IP address following the registry referral chain:
     /// IANA tells which RIR (ARIN, RIPE, APNIC, LACNIC, AFRINIC) manages the block,
     /// then the RIR is queried. ARIN may in turn refer to another RIR for transferred blocks.
-    static func lookupIP(_ ip: String, completion: @escaping (String) -> Void) {
+    static func lookupIP(_ ip: String, completion: @escaping (WhoisResponse) -> Void) {
         lookup(query: ip, server: "whois.iana.org") { ianaResponse in
-            guard let rir = referralServer(in: ianaResponse) else {
+            guard !ianaResponse.isError, let rir = referralServer(in: ianaResponse.text) else {
                 completion(ianaResponse)
                 return
             }
             lookup(query: ip, server: rir) { rirResponse in
-                if let next = referralServer(in: rirResponse), next.caseInsensitiveCompare(rir) != .orderedSame {
+                if !rirResponse.isError, let next = referralServer(in: rirResponse.text), next.caseInsensitiveCompare(rir) != .orderedSame {
                     lookup(query: ip, server: next, completion: completion)
                 } else {
                     completion(rirResponse)
@@ -88,7 +98,7 @@ class WhoisService {
         return nil
     }
 
-    private static func receiveResponse(connection: NWConnection, completion: @escaping (String) -> Void) {
+    private static func receiveResponse(connection: NWConnection, completion: @escaping (String) -> Void, failure: @escaping (String) -> Void) {
         var responseData = Data()
 
         func receive() {
@@ -100,7 +110,7 @@ class WhoisService {
                     completion(decodeResponse(responseData))
                     connection.cancel()
                 } else if let error = error {
-                    completion("Receive error: \(error.localizedDescription)")
+                    failure("Receive error: \(error.localizedDescription)")
                     connection.cancel()
                 } else {
                     receive()
