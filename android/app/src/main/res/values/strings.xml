@@ -21,6 +21,10 @@
     <string name="dns_no_records">No records found.</string>
     <string name="dns_record_label">%1$s · %2$s · TTL %3$d</string>
 
+    <!-- WHOIS -->
+    <string name="whois_query_label">Domain or IP address</string>
+    <string name="whois_lookup">Lookup WHOIS</string>
+
     <!-- Network tab -->
     <string name="network_tool_my_ip">My IP</string>
     <string name="network_tool_lan">LAN</string>

@@ -34,6 +34,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import it.corradoignoti.dnstoolkit.dns.DnsScreen
 import it.corradoignoti.dnstoolkit.network.NetworkScreen
 import it.corradoignoti.dnstoolkit.ui.theme.DNSToolkitTheme
+import it.corradoignoti.dnstoolkit.whois.WhoisScreen
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -87,6 +88,7 @@ fun DNSToolkitApp() {
             .imePadding()
         when (selectedTab) {
             AppTab.Dns -> DnsScreen(contentModifier)
+            AppTab.Whois -> WhoisScreen(contentModifier)
             AppTab.Network -> NetworkScreen(contentModifier)
             else -> PlaceholderScreen(contentModifier)
         }
