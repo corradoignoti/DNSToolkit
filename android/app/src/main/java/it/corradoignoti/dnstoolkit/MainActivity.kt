@@ -4,9 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -14,7 +12,6 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
@@ -26,7 +23,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
@@ -34,6 +30,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import it.corradoignoti.dnstoolkit.dns.DnsScreen
 import it.corradoignoti.dnstoolkit.network.NetworkScreen
 import it.corradoignoti.dnstoolkit.ping.PingScreen
+import it.corradoignoti.dnstoolkit.trace.TracerouteScreen
 import it.corradoignoti.dnstoolkit.ui.theme.DNSToolkitTheme
 import it.corradoignoti.dnstoolkit.whois.WhoisScreen
 
@@ -91,21 +88,9 @@ fun DNSToolkitApp() {
             AppTab.Dns -> DnsScreen(contentModifier)
             AppTab.Whois -> WhoisScreen(contentModifier)
             AppTab.Ping -> PingScreen(contentModifier)
+            AppTab.Trace -> TracerouteScreen(contentModifier)
             AppTab.Network -> NetworkScreen(contentModifier)
-            else -> PlaceholderScreen(contentModifier)
         }
-    }
-}
-
-/** Temporary content for tabs whose feature has not been ported yet. */
-@Composable
-fun PlaceholderScreen(modifier: Modifier = Modifier) {
-    Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text(
-            text = stringResource(R.string.placeholder_coming_soon),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }
 
