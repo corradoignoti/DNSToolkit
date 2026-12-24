@@ -7,31 +7,30 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.LargeTopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import it.corradoignoti.dnstoolkit.about.AboutSheet
 import it.corradoignoti.dnstoolkit.dns.DnsScreen
 import it.corradoignoti.dnstoolkit.network.NetworkScreen
 import it.corradoignoti.dnstoolkit.ping.PingScreen
 import it.corradoignoti.dnstoolkit.trace.TracerouteScreen
+import it.corradoignoti.dnstoolkit.ui.components.ScreenHeader
 import it.corradoignoti.dnstoolkit.ui.theme.DNSToolkitTheme
 import it.corradoignoti.dnstoolkit.whois.WhoisScreen
 
@@ -47,35 +46,44 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-/** Root scaffold: top app bar with the About action and a bottom navigation bar with the five tabs. */
-@OptIn(ExperimentalMaterial3Api::class)
+/** Root scaffold: page header with the About action and a bottom navigation bar with the five tabs. */
 @Composable
 fun DNSToolkitApp() {
     var selectedTab by rememberSaveable { mutableStateOf(AppTab.Dns) }
     var showAbout by rememberSaveable { mutableStateOf(false) }
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val colors = MaterialTheme.colorScheme
 
     Scaffold(
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        containerColor = colors.background,
         topBar = {
-            LargeTopAppBar(
-                title = { Text(stringResource(selectedTab.titleRes)) },
-                actions = {
-                    IconButton(onClick = { showAbout = true }) {
-                        Icon(Icons.Outlined.Info, contentDescription = stringResource(R.string.action_about))
-                    }
-                },
-                scrollBehavior = scrollBehavior,
+            ScreenHeader(
+                title = stringResource(selectedTab.titleRes),
+                subtitle = stringResource(selectedTab.subtitleRes),
+                aboutLabel = stringResource(R.string.action_about),
+                onAbout = { showAbout = true },
             )
         },
         bottomBar = {
-            NavigationBar {
+            NavigationBar(containerColor = colors.surfaceContainerLowest, tonalElevation = 0.dp) {
                 AppTab.entries.forEach { tab ->
+                    val selected = tab == selectedTab
                     NavigationBarItem(
-                        selected = tab == selectedTab,
+                        selected = selected,
                         onClick = { selectedTab = tab },
-                        icon = { Icon(tab.icon, contentDescription = null) },
-                        label = { Text(stringResource(tab.titleRes)) },
+                        icon = { Icon(painterResource(tab.iconRes), contentDescription = null) },
+                        label = {
+                            Text(
+                                stringResource(tab.titleRes),
+                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                            )
+                        },
+                        colors = NavigationBarItemDefaults.colors(
+                            selectedIconColor = colors.onPrimaryContainer,
+                            selectedTextColor = colors.onSurface,
+                            indicatorColor = colors.primaryContainer,
+                            unselectedIconColor = colors.onSurfaceVariant,
+                            unselectedTextColor = colors.onSurfaceVariant,
+                        ),
                     )
                 }
             }
@@ -100,7 +108,7 @@ fun DNSToolkitApp() {
 @Preview(showBackground = true)
 @Composable
 private fun DNSToolkitAppPreview() {
-    DNSToolkitTheme(dynamicColor = false) {
+    DNSToolkitTheme {
         DNSToolkitApp()
     }
 }

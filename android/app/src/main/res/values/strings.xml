@@ -6,6 +6,11 @@
     <string name="tab_ping">Ping</string>
     <string name="tab_trace">Trace</string>
     <string name="tab_network">Network</string>
+    <string name="tab_dns_subtitle">Cloudflare DNS over HTTPS</string>
+    <string name="tab_whois_subtitle">Domains and IP addresses, port 43</string>
+    <string name="tab_ping_subtitle">ICMP echo, or TCP on port 80</string>
+    <string name="tab_trace_subtitle">ICMP traceroute · IPv4</string>
+    <string name="tab_network_subtitle">Public IP, interfaces and subnets</string>
     <string name="action_about">About</string>
     <string name="action_back">Back</string>
 
