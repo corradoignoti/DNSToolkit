@@ -33,6 +33,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import it.corradoignoti.dnstoolkit.dns.DnsScreen
 import it.corradoignoti.dnstoolkit.network.NetworkScreen
+import it.corradoignoti.dnstoolkit.ping.PingScreen
 import it.corradoignoti.dnstoolkit.ui.theme.DNSToolkitTheme
 import it.corradoignoti.dnstoolkit.whois.WhoisScreen
 
@@ -89,6 +90,7 @@ fun DNSToolkitApp() {
         when (selectedTab) {
             AppTab.Dns -> DnsScreen(contentModifier)
             AppTab.Whois -> WhoisScreen(contentModifier)
+            AppTab.Ping -> PingScreen(contentModifier)
             AppTab.Network -> NetworkScreen(contentModifier)
             else -> PlaceholderScreen(contentModifier)
         }

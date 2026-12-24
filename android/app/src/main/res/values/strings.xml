@@ -44,6 +44,29 @@
     <string name="myip_source_ifconfig">Info provided by ifconfig.me</string>
     <string name="myip_source_ipinfo">Location provided by ipinfo.io</string>
 
+    <!-- Ping and Trace (shared) -->
+    <string name="host_or_ip_label">Hostname or IP</string>
+    <string name="action_start">Start</string>
+    <string name="action_stop">Stop</string>
+    <string name="status_resolving">Resolving %1$s…</string>
+    <string name="status_host_not_found">Host not found: \'%1$s\'</string>
+    <string name="timeout">Timeout</string>
+
+    <!-- Ping -->
+    <string name="ping_type">Ping type</string>
+    <string name="ping_packets">Packets</string>
+    <string name="ping_status_running">%1$s ping to %2$s: packet %3$d/%4$d…</string>
+    <string name="ping_status_completed">Test completed</string>
+    <string name="ping_status_aborted">Test aborted</string>
+    <string name="ping_icmp_unavailable">ICMP is not available on this device: TCP (port 80) was used instead.</string>
+    <string name="ping_packet_details">Packet details</string>
+    <string name="ping_stat_packets">Packets</string>
+    <string name="ping_stat_loss">Loss</string>
+    <string name="ping_stat_min">Min</string>
+    <string name="ping_stat_max">Max</string>
+    <string name="ping_stat_avg">Avg.</string>
+    <string name="ping_sequence">Seq. %1$d</string>
+
     <!-- Network tab -->
     <string name="network_tool_my_ip">My IP</string>
     <string name="network_tool_lan">LAN</string>
