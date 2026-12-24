@@ -5,7 +5,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
@@ -29,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import it.corradoignoti.dnstoolkit.network.NetworkScreen
 import it.corradoignoti.dnstoolkit.ui.theme.DNSToolkitTheme
 
 class MainActivity : ComponentActivity() {
@@ -77,7 +80,14 @@ fun DNSToolkitApp() {
             }
         },
     ) { innerPadding ->
-        PlaceholderScreen(modifier = Modifier.padding(innerPadding))
+        val contentModifier = Modifier
+            .padding(innerPadding)
+            .consumeWindowInsets(innerPadding)
+            .imePadding()
+        when (selectedTab) {
+            AppTab.Network -> NetworkScreen(contentModifier)
+            else -> PlaceholderScreen(contentModifier)
+        }
     }
 }
 
