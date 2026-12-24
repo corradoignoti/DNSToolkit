@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import it.corradoignoti.dnstoolkit.dns.DnsScreen
 import it.corradoignoti.dnstoolkit.network.NetworkScreen
 import it.corradoignoti.dnstoolkit.ui.theme.DNSToolkitTheme
 
@@ -85,6 +86,7 @@ fun DNSToolkitApp() {
             .consumeWindowInsets(innerPadding)
             .imePadding()
         when (selectedTab) {
+            AppTab.Dns -> DnsScreen(contentModifier)
             AppTab.Network -> NetworkScreen(contentModifier)
             else -> PlaceholderScreen(contentModifier)
         }
