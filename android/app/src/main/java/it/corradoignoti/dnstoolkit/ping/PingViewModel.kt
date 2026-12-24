@@ -29,6 +29,10 @@ data class PingUiState(
     val statistics: PingStatistics? = null,
     /** True when ICMP sockets were not available and the test fell back to TCP. */
     val fellBackToTcp: Boolean = false,
+    /** Resolved address and the ping type actually used, kept after the test ends. */
+    val address: String? = null,
+    val type: PingType? = null,
+    val count: Int = 0,
 )
 
 class PingViewModel : ViewModel() {
@@ -52,7 +56,14 @@ class PingViewModel : ViewModel() {
                 null
             }
             val effectiveType = if (type == PingType.ICMP && icmp == null) PingType.TCP else type
-            _state.update { it.copy(fellBackToTcp = effectiveType != type) }
+            _state.update {
+                it.copy(
+                    fellBackToTcp = effectiveType != type,
+                    address = address.hostAddress,
+                    type = effectiveType,
+                    count = count,
+                )
+            }
 
             try {
                 for (sequence in 1..count) {

@@ -89,19 +89,18 @@
     <string name="timeout">Timeout</string>
 
     <!-- Ping -->
-    <string name="ping_type">Ping type</string>
     <string name="ping_packets">Packets</string>
-    <string name="ping_status_running">%1$s ping to %2$s: packet %3$d/%4$d…</string>
-    <string name="ping_status_completed">Test completed</string>
-    <string name="ping_status_aborted">Test aborted</string>
     <string name="ping_icmp_unavailable">ICMP is not available on this device: TCP (port 80) was used instead.</string>
-    <string name="ping_packet_details">Packet details</string>
-    <string name="ping_stat_packets">Packets</string>
     <string name="ping_stat_loss">Loss</string>
     <string name="ping_stat_min">Min</string>
     <string name="ping_stat_max">Max</string>
-    <string name="ping_stat_avg">Avg.</string>
-    <string name="ping_sequence">Seq. %1$d</string>
+    <string name="ping_live_running">Running</string>
+    <string name="ping_live_completed">Completed</string>
+    <string name="ping_live_aborted">Stopped</string>
+    <string name="ping_live_progress">%1$s · %2$d/%3$d</string>
+    <string name="ping_average_unit">ms average</string>
+    <string name="ping_reply_from">%1$s reply · %2$s</string>
+    <string name="ping_latency_chart">Latency of each packet</string>
 
     <!-- Trace -->
     <string name="trace_requires_android_12">Traceroute requires Android 12 or later.</string>
