@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- iOS: WHOIS summary card (registrar or organization, address range, country, dates, name servers) parsed from the response, with the server that answered ("Answered by") and the raw response in a collapsible card with copy.
+- iOS: Ping live card with status, average latency, a per-packet latency bar chart and min/max/loss, updated packet by packet.
+- iOS: Netmask "32 bits" card showing network and host bits, with the mask in binary.
 - Android: native Android app in `android/` (Kotlin, Jetpack Compose, Material 3), version 1.5.0, with the same DNS, WHOIS, Ping, Trace and Network (My IP, LAN, Netmask) tools and About screen as the iOS app.
 - Android: real ICMP echo requests in Ping (unprivileged ping socket, TCP fallback) and ICMP traceroute on Android 12+.
 - Android: adaptive launcher icon with themed (monochrome) layer, ported from the iOS icon design.
@@ -22,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - New app icon ("hops and signal"): three linked hops leading to a destination node emitting signal waves, replacing the globe/cursor icon with embedded text. Provided in light, dark and tinted appearances.
 
 ### Fixed
+- iOS: Stop in Ping now ends the test; previously the remaining packets were still sent and the test ended as completed.
 - Fixed a scroll layout bug in `MyIPView` where content was cut off by the tab bar.
 
 ## [1.2.0] - 2026-07-20
