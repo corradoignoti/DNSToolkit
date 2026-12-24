@@ -9,7 +9,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project overview
 
-DNS & Whois Toolkit is a native iOS app (SwiftUI, no external dependencies) providing DNS lookup, WHOIS lookup, ping, traceroute, network interface inspection, subnet/netmask calculation, and public IP lookup. It targets iOS 26.0+ (native Liquid Glass APIs), Swift 5.0. Bundle ID: `it.corradoignoti.DNSToolkit`. Single Xcode target: `DNSToolkit`.
+DNS & Whois Toolkit is a native iOS app (SwiftUI, no external dependencies), with a native Android port in `android/` (see "Android app" below), providing DNS lookup, WHOIS lookup, ping, traceroute, network interface inspection, subnet/netmask calculation, and public IP lookup. It targets iOS 26.0+ (native Liquid Glass APIs), Swift 5.0. Bundle ID: `it.corradoignoti.DNSToolkit`. Single Xcode target: `DNSToolkit`.
 
 ## Repository layout
 
@@ -62,7 +62,30 @@ Typography: use Dynamic Type text styles (`.callout`, `.footnote`, `.system(.cal
 
 The background mesh colors are defined in code in `GlassBackground`; `AccentColor`/`AppColorSet` live in `Assets.xcassets`.
 
+## Android app
+
+`android/` is a Gradle project (Kotlin DSL, version catalog in `gradle/libs.versions.toml`) with a single `app` module: package and applicationId `it.corradoignoti.dnstoolkit`, minSdk 26, targetSdk 37, compileSdk 37.1 (required by the Compose BOM). `versionName`/`versionCode` in `app/build.gradle.kts` are kept in step with the iOS `MARKETING_VERSION`/`CURRENT_PROJECT_VERSION`. Dependencies are limited to AndroidX/Jetpack Compose (Material 3, material-icons-extended), lifecycle and kotlinx coroutines; JUnit for tests. No OkHttp/Retrofit/serialization libraries: HTTP goes through `util/Http.kt` (`HttpURLConnection`), JSON through `org.json`.
+
+```sh
+cd android
+./gradlew assembleDebug installDebug   # build and install on a running emulator/device
+./gradlew testDebugUnitTest            # JVM unit tests (app/src/test)
+```
+
+`android/local.properties` (git-ignored) holds `sdk.dir`. Unlike iOS there are JVM unit tests for the pure logic (Netmask, WHOIS parsing, ICMP packets, ping statistics); code using `org.json` or `android.*` is not unit-tested.
+
+Structure mirrors the iOS features, one package per tab: `dns`, `whois`, `ping`, `trace`, `network` (`myip`, `lan`, `netmask`, plus `NetworkScreen` with a segmented button), `about`. Each feature has a Compose `*Screen`, a `ViewModel` exposing a `StateFlow` and a plain service object doing the blocking work on `Dispatchers.IO`. `MainActivity` hosts a `Scaffold` with a collapsing `LargeTopAppBar` (About action, which opens `AboutSheet` in a modal bottom sheet) and a `NavigationBar` with the five tabs (`AppTab`); there is no navigation library. Shared UI lives in `ui/components` (`ResultRow`, `QueryTextField`, `ErrorCard`, `CountStepper`, `StartStopButtons`) and the theme in `ui/theme` (dynamic color on Android 12+, blue fallback palette). User-visible strings are in `res/values/strings.xml`.
+
+Platform differences to keep in mind:
+- **ICMP** (`icmp/`): `IcmpSocket` opens an unprivileged ping socket (`Os.socket(AF_INET, SOCK_DGRAM, IPPROTO_ICMP)`), so Android Ping sends real echo requests (TCP fallback if the socket cannot be opened). Traceroute sets `IP_TTL` and reads time-exceeded/unreachable errors from the error queue (`IP_RECVERR`, `Os.recvmsg` with `MSG_ERRQUEUE`), which requires API 31; `TracerouteService.isSupported` gates the tab. `IP_RECVERR`, `MSG_ERRQUEUE` and `MSG_DONTWAIT` are not in `OsConstants` and are defined as Linux values in `IcmpSocket`.
+- **Resolution**: Ping and Trace use the system resolver (`InetAddress`); DNS Lookup always uses Cloudflare DoH, as on iOS.
+- **Emulator**: the macOS emulator's user-mode network replies to ICMP with malformed packets (wrong sequence) and never reports TTL expiry, so ICMP ping times out and traceroute shows only `* * *` there; verify ICMP features on a physical device.
+- **Icon**: the adaptive launcher icon (`res/drawable/ic_launcher_*.xml`, `res/mipmap-anydpi/`) is a vector port of `Design/AppIcon/render_icon.swift`; keep the two in sync when the design changes.
+
 ## Networking notes
+
+These notes describe the iOS app; the Android equivalents are listed above.
+
 
 - No third-party dependencies/SPM packages — all networking uses `URLSession` or the `Network` framework directly.
 - The DNS Lookup feature always goes through Cloudflare DoH; there is no `res_query` path. The only use of the system resolver is in Traceroute (`getaddrinfo` for the target host, `getnameinfo` for hop reverse DNS).

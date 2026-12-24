@@ -1,6 +1,6 @@
 # DNS & Whois Toolkit
 
-DNS & Whois Toolkit is an open source iOS app that provides essential network tools for DNS lookups, WHOIS queries, ping tests, traceroute, network interface inspection, subnet calculation, and public IP information. Built with SwiftUI and native iOS 26 Liquid Glass components, with no third-party dependencies, it offers a fast, accessible, and privacy-friendly experience for network professionals and enthusiasts.
+DNS & Whois Toolkit is an open source iOS and Android app that provides essential network tools for DNS lookups, WHOIS queries, ping tests, traceroute, network interface inspection, subnet calculation, and public IP information. The iOS app is built with SwiftUI and native iOS 26 Liquid Glass components; the Android app is built with Kotlin, Jetpack Compose and Material 3. Neither uses third-party networking libraries, and both offer a fast, accessible, and privacy-friendly experience for network professionals and enthusiasts.
 
 ## Features
 
@@ -23,10 +23,30 @@ The app is organized in five tabs: **DNS**, **WHOIS**, **Ping**, **Trace** and *
 ## Repository layout
 
 - `ios/`: the iOS app (Xcode project, sources, signing config, App Store material).
-- `android/`: the Android app (Kotlin, Jetpack Compose, Material 3), in progress.
+- `android/`: the Android app (Kotlin, Jetpack Compose, Material 3).
 - `Design/`, `CHANGELOG.md`, `privacy_policy_app.md`: shared by both platforms.
 
-## Requirements
+## Android app
+
+The Android app (`android/`, package `it.corradoignoti.dnstoolkit`, version 1.5.0) has the same five tabs and tools as the iOS app, with a native Material 3 design (Material You dynamic color on Android 12+, light and dark theme, system font scaling). Differences from iOS:
+
+- **Ping**: "ICMP" mode sends real ICMP echo requests through an unprivileged ping socket (Android allows them); it falls back to TCP when ping sockets are not available.
+- **Traceroute**: reads routers' ICMP errors from the socket error queue, which needs Android 12 or later; on older versions the tab explains that it is not available.
+- **LAN**: addresses are grouped by interface, with the interface type and the active network highlighted.
+- **My IP**: instead of an embedded map, an *Open in Maps* button hands the location to the device's maps app (no map SDK or API key).
+
+Requirements: Android 8.0 (API 26) or later; to build, JDK 17 and the Android SDK (compile SDK 37.1).
+
+```sh
+cd android
+./gradlew assembleDebug        # build the debug APK
+./gradlew installDebug         # install on a running emulator/device
+./gradlew testDebugUnitTest    # JVM unit tests
+```
+
+Gradle needs `android/local.properties` with `sdk.dir=/path/to/Android/sdk` (git-ignored; Android Studio creates it). Note that the Android emulator's simulated network on macOS answers ICMP with malformed replies and does not report TTL expiry, so test ICMP ping and traceroute on a physical device; TCP ping works on the emulator.
+
+## Requirements (iOS)
 
 - iOS 26.0+
 - Swift 5.0
@@ -105,6 +125,7 @@ This project is licensed under the [MIT License](ios/DNSToolkit/license.txt).
 ## Credits
 
 - [ifconfig.me](https://ifconfig.me) for public IP info
+- [ipinfo.io](https://ipinfo.io) for IP geolocation
 - [Cloudflare DNS](https://one.one.one.one/dns/) for DNS over HTTPS
 - [IANA](https://www.iana.org/) and the regional internet registries, plus various public WHOIS servers
 

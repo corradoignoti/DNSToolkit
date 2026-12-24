@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Android: native Android app in `android/` (Kotlin, Jetpack Compose, Material 3), version 1.5.0, with the same DNS, WHOIS, Ping, Trace and Network (My IP, LAN, Netmask) tools and About screen as the iOS app.
+- Android: real ICMP echo requests in Ping (unprivileged ping socket, TCP fallback) and ICMP traceroute on Android 12+.
+- Android: adaptive launcher icon with themed (monochrome) layer, ported from the iOS icon design.
 - New `NetMaskView` to calculate network parameters (subnet mask, network class, binary representation, host counts, etc.) from a given IP address.
 - `NetMaskView` now displays the subnet mask in CIDR notation when applicable.
 
