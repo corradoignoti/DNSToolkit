@@ -4,7 +4,7 @@
 // - dnstoolkiticon.imageset: the light appearance at 1x/2x/3x, shown in AboutView.
 //
 // Usage (from the repository root):
-//   swift Design/AppIcon/render_icon.swift DNSToolkit/Assets.xcassets
+//   swift Design/AppIcon/render_icon.swift ios/DNSToolkit/Assets.xcassets
 //
 // Output file names match the ones referenced by each set's Contents.json.
 import CoreGraphics

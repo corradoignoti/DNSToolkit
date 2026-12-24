@@ -11,19 +11,23 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 DNS & Whois Toolkit is a native iOS app (SwiftUI, no external dependencies) providing DNS lookup, WHOIS lookup, ping, traceroute, network interface inspection, subnet/netmask calculation, and public IP lookup. It targets iOS 26.0+ (native Liquid Glass APIs), Swift 5.0. Bundle ID: `it.corradoignoti.DNSToolkit`. Single Xcode target: `DNSToolkit`.
 
+## Repository layout
+
+The repository is a monorepo: the iOS app lives in `ios/` (`DNSToolkit/`, `DNSToolkit.xcodeproj`, `Config/`, `AppStore/`), the Android app in `android/` (Kotlin, Jetpack Compose, Material 3). `README.md`, `CHANGELOG.md`, `Design/` and `privacy_policy_app.md` at the root are shared by both platforms. The Xcode project bundles the root `README.md` as a resource via `../README.md`.
+
 ## Commands
 
-Build and run via Xcode (`DNSToolkit.xcodeproj`), or from the command line:
+Build and run via Xcode (`ios/DNSToolkit.xcodeproj`), or from the command line:
 
 ```sh
 # Build for the simulator
-xcodebuild -project DNSToolkit.xcodeproj -scheme DNSToolkit -destination 'platform=iOS Simulator,name=iPhone 17' build
+xcodebuild -project ios/DNSToolkit.xcodeproj -scheme DNSToolkit -destination 'platform=iOS Simulator,name=iPhone 17' build
 
 # List available schemes/targets
 xcodebuild -list
 ```
 
-Code signing: `DEVELOPMENT_TEAM` is intentionally absent from `project.pbxproj`. The project's Debug/Release configurations use `Config/Base.xcconfig` as base configuration, which does `#include? "Local.xcconfig"`; `Config/Local.xcconfig` (git-ignored, template in `Config/Local.xcconfig.example`) holds the personal Team ID. Never add `DEVELOPMENT_TEAM` (or any Team ID) to `project.pbxproj` or other tracked files; if it shows up in a diff (e.g. after setting the team in Xcode's Signing pane), remove it before committing.
+Code signing: `DEVELOPMENT_TEAM` is intentionally absent from `project.pbxproj`. The project's Debug/Release configurations use `ios/Config/Base.xcconfig` as base configuration, which does `#include? "Local.xcconfig"`; `ios/Config/Local.xcconfig` (git-ignored, template in `ios/Config/Local.xcconfig.example`) holds the personal Team ID. Never add `DEVELOPMENT_TEAM` (or any Team ID) to `project.pbxproj` or other tracked files; if it shows up in a diff (e.g. after setting the team in Xcode's Signing pane), remove it before committing.
 
 There are no test targets in this project (no `*Tests` directory/target exists) and no separate lint config beyond the `.trunk` tooling defaults. When adding non-trivial logic, prefer verifying it by building and running in the simulator rather than assuming a test target exists.
 

@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `NetMaskView` now displays the subnet mask in CIDR notation when applicable.
 
 ### Changed
+- Repository restructured as a monorepo: the iOS app moved to `ios/`, making room for the Android app in `android/`.
 - New app icon ("hops and signal"): three linked hops leading to a destination node emitting signal waves, replacing the globe/cursor icon with embedded text. Provided in light, dark and tinted appearances.
 
 ### Fixed

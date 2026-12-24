@@ -20,6 +20,12 @@ The app is organized in five tabs: **DNS**, **WHOIS**, **Ping**, **Trace** and *
 - **Privacy First**: No personal data is collected, stored, or transmitted. All queries are performed locally or via trusted APIs.
 - **Open Source**: Licensed under the MIT License. Contributions are welcome!
 
+## Repository layout
+
+- `ios/`: the iOS app (Xcode project, sources, signing config, App Store material).
+- `android/`: the Android app (Kotlin, Jetpack Compose, Material 3), in progress.
+- `Design/`, `CHANGELOG.md`, `privacy_policy_app.md`: shared by both platforms.
+
 ## Requirements
 
 - iOS 26.0+
@@ -33,26 +39,26 @@ The app is organized in five tabs: **DNS**, **WHOIS**, **Ping**, **Trace** and *
    git clone https://github.com/corradoignoti/DNSToolkit.git
    ```
 2. **Open in Xcode:**
-   - Open `DNSToolkit.xcodeproj` in Xcode 26 or later.
+   - Open `ios/DNSToolkit.xcodeproj` in Xcode 26 or later.
 3. **Build & Run:**
    - Select your target device or simulator and press `Run`.
 
    Or from the command line:
    ```sh
-   xcodebuild -project DNSToolkit.xcodeproj -scheme DNSToolkit -destination 'platform=iOS Simulator,name=iPhone 17' build
+   xcodebuild -project ios/DNSToolkit.xcodeproj -scheme DNSToolkit -destination 'platform=iOS Simulator,name=iPhone 17' build
    ```
 
 ### Code signing
 
-The Apple Developer Team ID is not stored in the repository. Signing settings are read from `Config/Base.xcconfig`, which optionally includes a git-ignored `Config/Local.xcconfig`.
+The Apple Developer Team ID is not stored in the repository. Signing settings are read from `ios/Config/Base.xcconfig`, which optionally includes a git-ignored `ios/Config/Local.xcconfig`.
 
 To run on a physical device:
 
 ```sh
-cp Config/Local.xcconfig.example Config/Local.xcconfig
+cp ios/Config/Local.xcconfig.example ios/Config/Local.xcconfig
 ```
 
-then set your own Team ID in `Config/Local.xcconfig`:
+then set your own Team ID in `ios/Config/Local.xcconfig`:
 
 ```
 DEVELOPMENT_TEAM = YOUR_TEAM_ID
@@ -73,7 +79,7 @@ Building for the simulator works without this file. Do not pick the team from Xc
 
 ## Design: Liquid Glass
 
-The UI is built on the native iOS 26 Liquid Glass APIs (`glassEffect`, `GlassEffectContainer`), wrapped in `DNSToolkit/GlassStyle.swift`:
+The UI is built on the native iOS 26 Liquid Glass APIs (`glassEffect`, `GlassEffectContainer`), wrapped in `ios/DNSToolkit/GlassStyle.swift`:
 
 - `.glass(.regular | .prominent)` applies Liquid Glass cards; `.glass(.subtle)` is a non-glass adaptive fill for surfaces nested inside a glass card.
 - `.glassInput()` and `.glassControlSurface()` style text fields and rows; `GlassFilledButtonStyle` / `GlassIconButtonStyle` provide tinted glass buttons.
@@ -94,7 +100,7 @@ This app does **not** collect, store, or transmit any personal data. All queries
 
 ## License
 
-This project is licensed under the [MIT License](DNSToolkit/license.txt).
+This project is licensed under the [MIT License](ios/DNSToolkit/license.txt).
 
 ## Credits
 

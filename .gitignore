@@ -58,4 +58,19 @@ Icon\r
 *~
 
 # Local build settings (personal signing Team ID)
-Config/Local.xcconfig
+ios/Config/Local.xcconfig
+
+# Android / Gradle
+.gradle/
+android/**/build/
+android/local.properties
+android/.idea/
+android/.kotlin/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.keystore
+*.jks
