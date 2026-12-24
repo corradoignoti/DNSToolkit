@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import it.corradoignoti.dnstoolkit.about.AboutSheet
 import it.corradoignoti.dnstoolkit.dns.DnsScreen
 import it.corradoignoti.dnstoolkit.network.NetworkScreen
 import it.corradoignoti.dnstoolkit.ping.PingScreen
@@ -51,6 +52,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun DNSToolkitApp() {
     var selectedTab by rememberSaveable { mutableStateOf(AppTab.Dns) }
+    var showAbout by rememberSaveable { mutableStateOf(false) }
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
     Scaffold(
@@ -59,8 +61,7 @@ fun DNSToolkitApp() {
             LargeTopAppBar(
                 title = { Text(stringResource(selectedTab.titleRes)) },
                 actions = {
-                    // TODO: open the About screen (step 4).
-                    IconButton(onClick = {}) {
+                    IconButton(onClick = { showAbout = true }) {
                         Icon(Icons.Outlined.Info, contentDescription = stringResource(R.string.action_about))
                     }
                 },
@@ -92,6 +93,8 @@ fun DNSToolkitApp() {
             AppTab.Network -> NetworkScreen(contentModifier)
         }
     }
+
+    if (showAbout) AboutSheet(onDismiss = { showAbout = false })
 }
 
 @Preview(showBackground = true)
