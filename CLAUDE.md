@@ -74,7 +74,21 @@ cd android
 
 `android/local.properties` (git-ignored) holds `sdk.dir`. Unlike iOS there are JVM unit tests for the pure logic (Netmask, WHOIS parsing, ICMP packets, ping statistics); code using `org.json` or `android.*` is not unit-tested.
 
-Structure mirrors the iOS features, one package per tab: `dns`, `whois`, `ping`, `trace`, `network` (`myip`, `lan`, `netmask`, plus `NetworkScreen` with a segmented button), `about`. Each feature has a Compose `*Screen`, a `ViewModel` exposing a `StateFlow` and a plain service object doing the blocking work on `Dispatchers.IO`. `MainActivity` hosts a `Scaffold` with a collapsing `LargeTopAppBar` (About action, which opens `AboutSheet` in a modal bottom sheet) and a `NavigationBar` with the five tabs (`AppTab`); there is no navigation library. Shared UI lives in `ui/components` (`ResultRow`, `QueryTextField`, `ErrorCard`, `CountStepper`, `StartStopButtons`) and the theme in `ui/theme` (dynamic color on Android 12+, blue fallback palette). User-visible strings are in `res/values/strings.xml`.
+Structure mirrors the iOS features, one package per tab: `dns`, `whois`, `ping`, `trace`, `network` (`myip`, `lan`, `netmask`, plus `NetworkScreen` with a segmented button), `about`. Each feature has a Compose `*Screen`, a `ViewModel` exposing a `StateFlow` and a plain service object doing the blocking work on `Dispatchers.IO`. `MainActivity` hosts a `Scaffold` with a collapsing `LargeTopAppBar` (About action, which opens `AboutSheet` in a modal bottom sheet) and a `NavigationBar` with the five tabs (`AppTab`); there is no navigation library. Each screen draws its title through `ScreenHeader` (title, subtitle, round About button), used as the Scaffold top bar; the tab icons are vector drawables (`res/drawable/ic_tab_*.xml`).
+
+Theme (`ui/theme`): a fixed blue/orange brand palette in `Color.kt` for light and dark, with no dynamic color, so the app keeps its identity on every device. Cards use `surfaceContainerLowest` on a `background`-colored screen. The fixed `Brand*` colors are for elements that look the same in both themes: the My IP hero gradient, the Ping live card, the destination/host-bit orange. `LocalExtendedColors` holds colors with no Material role (the dark WHOIS code panel). Technical values (addresses, records, latencies, raw responses) use JetBrains Mono through `TextStyle.mono()`: the variable font is bundled in `res/font/jetbrains_mono.ttf`, and its OFL license is in `assets/licenses/`.
+
+Shared UI lives in `ui/components`:
+- `AppCard`: the rounded card.
+- `SearchField`: the pill query field, with `FieldActionButton`/`FieldActionTextButton` as its inline action.
+- `PillTabs`: the segmented pill selector.
+- `PillStepper`: a numeric stepper.
+- `TagLabel`: a badge.
+- `CopyIconButton`, `InfoRow`, `ErrorCard`.
+
+User-visible strings are in `res/values/strings.xml`.
+
+WHOIS: `WhoisService` returns the text together with the server that answered (`WhoisResponse`). `WhoisSummary.parse` extracts the summary fields from the raw text: each field has a list of keys ordered by priority, so ARIN `OrgName` beats `NetName`. It is unit-tested in `WhoisSummaryTest`; when adding a registry format, add a test with a sample of it. Netmask: the result also carries `prefixLength`, `wildcardMask` and `usableHosts` (/31 gives 2, /32 gives 1).
 
 Platform differences to keep in mind:
 - **ICMP** (`icmp/`): `IcmpSocket` opens an unprivileged ping socket (`Os.socket(AF_INET, SOCK_DGRAM, IPPROTO_ICMP)`), so Android Ping sends real echo requests (TCP fallback if the socket cannot be opened). Traceroute sets `IP_TTL` and reads time-exceeded/unreachable errors from the error queue (`IP_RECVERR`, `Os.recvmsg` with `MSG_ERRQUEUE`), which requires API 31; `TracerouteService.isSupported` gates the tab. `IP_RECVERR`, `MSG_ERRQUEUE` and `MSG_DONTWAIT` are not in `OsConstants` and are defined as Linux values in `IcmpSocket`.

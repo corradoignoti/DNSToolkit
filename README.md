@@ -28,7 +28,7 @@ The app is organized in five tabs: **DNS**, **WHOIS**, **Ping**, **Trace** and *
 
 ## Android app
 
-The Android app (`android/`, package `it.corradoignoti.dnstoolkit`, version 1.5.0) has the same five tabs and tools as the iOS app, with a native Material 3 design (Material You dynamic color on Android 12+, light and dark theme, system font scaling). Differences from iOS:
+The Android app (`android/`, package `it.corradoignoti.dnstoolkit`, version 1.5.0) has the same five tabs and tools as the iOS app, with a native Material 3 design that follows the app's own blue and orange brand palette (light and dark theme, system font scaling) and shows technical values (addresses, records, latencies) in JetBrains Mono. Differences from iOS:
 
 - **Ping**: "ICMP" mode sends real ICMP echo requests through an unprivileged ping socket (Android allows them); it falls back to TCP when ping sockets are not available.
 - **Traceroute**: reads routers' ICMP errors from the socket error queue, which needs Android 12 or later; on older versions the tab explains that it is not available.
@@ -121,6 +121,8 @@ This app does **not** collect, store, or transmit any personal data. All queries
 ## License
 
 This project is licensed under the [MIT License](ios/DNSToolkit/license.txt).
+
+The Android app bundles the [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) font, licensed under the [SIL Open Font License 1.1](android/app/src/main/assets/licenses/JetBrainsMono-OFL.txt).
 
 ## Credits
 
