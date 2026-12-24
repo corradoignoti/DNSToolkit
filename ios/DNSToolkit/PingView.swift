@@ -78,15 +78,21 @@ struct PingView: View {
                     }
                     .animation(.smooth, value: pingManager.isRunning)
 
-                    // Status Section
-                    if pingManager.isRunning || !pingManager.statusMessage.isEmpty {
+                    // Live card, once the host has resolved
+                    if let host = pingManager.host {
+                        PingLiveCard(
+                            host: host,
+                            packetCount: pingManager.packetCount,
+                            results: pingManager.results,
+                            statistics: pingManager.liveStatistics,
+                            isRunning: pingManager.isRunning,
+                            wasAborted: pingManager.wasAborted
+                        )
+                    } else if pingManager.isRunning || !pingManager.statusMessage.isEmpty {
+                        // Resolving the host, or it was not found
                         VStack(spacing: 10) {
                             if pingManager.isRunning {
                                 ProgressView()
-
-                                Text("Sequence: \(pingManager.currentSequence)")
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
                             }
 
                             Text(pingManager.statusMessage)
@@ -101,7 +107,7 @@ struct PingView: View {
 
                     // Results Section
                     if !pingManager.results.isEmpty {
-                        ResultsView(results: pingManager.results, statistics: pingManager.statistics)
+                        ResultsView(results: pingManager.results)
                     }
                 }
                 .padding()
@@ -123,91 +129,150 @@ struct PingView: View {
     }
 }
 
+// MARK: - Live Card
+
+/// Status, average latency, one bar per packet and min/max/loss, updated packet by packet.
+struct PingLiveCard: View {
+    let host: String
+    let packetCount: Int
+    let results: [PingResult]
+    let statistics: PingStatistics
+    let isRunning: Bool
+    let wasAborted: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack {
+                statusBadge
+                Spacer()
+                Text("\(host) · \(results.count)/\(packetCount)")
+                    .font(.system(.caption, design: .monospaced))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+            }
+
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(statistics.avgTime.map { Self.milliseconds($0) } ?? "–")
+                    .font(.system(.largeTitle, design: .monospaced).weight(.bold))
+                    .contentTransition(.numericText())
+                Text("ms average")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+            .accessibilityElement(children: .combine)
+
+            PingLatencyBars(results: results, packetCount: packetCount)
+
+            Divider()
+
+            HStack {
+                statColumn("Min", statistics.minTime.map { "\(Self.milliseconds($0)) ms" } ?? "–")
+                statColumn("Max", statistics.maxTime.map { "\(Self.milliseconds($0)) ms" } ?? "–")
+                statColumn("Loss", String(format: "%.0f %%", statistics.lossPercentage))
+            }
+        }
+        .padding()
+        .glass(.prominent)
+        .animation(.smooth, value: results.count)
+    }
+
+    private var statusBadge: some View {
+        let (text, color): (String, Color) = isRunning ? ("Running", .accentColor)
+            : wasAborted ? ("Stopped", .red) : ("Completed", .green)
+        return HStack(spacing: 6) {
+            Circle()
+                .fill(color)
+                .frame(width: 7, height: 7)
+            Text(text)
+                .font(.caption.weight(.semibold))
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 5)
+        .background(.fill.tertiary, in: Capsule(style: .continuous))
+    }
+
+    private func statColumn(_ title: String, _ value: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            Text(value)
+                .font(.system(.callout, design: .monospaced).weight(.semibold))
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+
+    static func milliseconds(_ time: TimeInterval) -> String {
+        String(format: "%.0f", time * 1000)
+    }
+}
+
+/// One bar per packet, scaled to the slowest reply: faint while pending, red on timeout,
+/// orange for the latest reply.
+struct PingLatencyBars: View {
+    let results: [PingResult]
+    let packetCount: Int
+
+    private let chartHeight: CGFloat = 72
+    private let minBarHeight: CGFloat = 6
+
+    var body: some View {
+        let maxTime = results.compactMap(\.responseTime).max() ?? 0
+        HStack(alignment: .bottom, spacing: packetCount > 12 ? 3 : 5) {
+            ForEach(0..<max(packetCount, results.count), id: \.self) { index in
+                RoundedRectangle(cornerRadius: 4, style: .continuous)
+                    .fill(color(at: index))
+                    .frame(maxWidth: .infinity)
+                    .frame(height: height(at: index, maxTime: maxTime))
+            }
+        }
+        .frame(height: chartHeight, alignment: .bottom)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Latency of each packet")
+        .accessibilityValue(accessibilityValue)
+    }
+
+    private func height(at index: Int, maxTime: TimeInterval) -> CGFloat {
+        guard index < results.count, let time = results[index].responseTime, maxTime > 0 else {
+            return minBarHeight
+        }
+        return max(minBarHeight, chartHeight * CGFloat(time / maxTime))
+    }
+
+    private func color(at index: Int) -> Color {
+        guard index < results.count else { return Color.secondary.opacity(0.25) }
+        guard results[index].success else { return .red }
+        return index == results.count - 1 ? .orange : Color.accentColor.opacity(0.75)
+    }
+
+    private var accessibilityValue: String {
+        results.map { result in
+            result.responseTime.map { "\(PingLiveCard.milliseconds($0)) ms" } ?? "timeout"
+        }
+        .joined(separator: ", ")
+    }
+}
+
 // MARK: - Results View
 struct ResultsView: View {
     let results: [PingResult]
-    let statistics: PingStatistics?
-    
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text("Results")
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Packets details")
                 .font(.headline)
                 .foregroundColor(.primary)
-            
-            // Statistics Summary
-            if let stats = statistics {
-                StatisticsView(statistics: stats)
-            }
-            
-            // Individual Results
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Packets details")
-                    .font(.subheadline)
-                    .fontWeight(.semibold)
-                
-                LazyVStack(spacing: 4) {
-                    ForEach(results.indices, id: \.self) { index in
-                        ResultRowView(result: results[index])
-                    }
+
+            LazyVStack(spacing: 4) {
+                ForEach(results.indices, id: \.self) { index in
+                    ResultRowView(result: results[index])
                 }
             }
         }
         .padding()
         .glass(.regular)
-    }
-}
-
-// MARK: - Statistics View
-struct StatisticsView: View {
-    let statistics: PingStatistics
-    
-    var body: some View {
-        VStack(spacing: 12) {
-            Text("Stats")
-                .font(.subheadline)
-                .fontWeight(.semibold)
-            
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 2), spacing: 12) {
-                StatCard(title: "Packets", value: "\(statistics.successfulPackets)/\(statistics.totalPackets)", color: .blue)
-                StatCard(title: "Loss", value: String(format: "%.1f%%", statistics.lossPercentage), color: statistics.lossPercentage > 0 ? .red : .green)
-                
-                if let minTime = statistics.minTime {
-                    StatCard(title: "Min", value: String(format: "%.0f ms", minTime * 1000), color: .green)
-                }
-                
-                if let maxTime = statistics.maxTime {
-                    StatCard(title: "Max", value: String(format: "%.0f ms", maxTime * 1000), color: .orange)
-                }
-                
-                if let avgTime = statistics.avgTime {
-                    StatCard(title: "Avg.", value: String(format: "%.0f ms", avgTime * 1000), color: .purple)
-                }
-            }
-        }
-    }
-}
-
-// MARK: - Stat Card
-struct StatCard: View {
-    let title: String
-    let value: String
-    let color: Color
-    
-    var body: some View {
-        VStack(spacing: 4) {
-            Text(title)
-                .font(.caption)
-                .foregroundColor(.secondary)
-            
-            Text(value)
-                .font(.headline)
-                .fontWeight(.bold)
-                .foregroundColor(color)
-                .monospacedDigit()
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 8)
-        .glass(.subtle)
     }
 }
 

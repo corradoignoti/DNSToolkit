@@ -51,45 +51,67 @@ class PingManager: ObservableObject {
     @Published var statistics: PingStatistics?
     @Published var currentSequence = 0
     @Published var statusMessage = ""
+    /// Host and packet count of the current test, set once the host resolves (drives the live card).
+    @Published private(set) var host: String?
+    @Published private(set) var packetCount = 0
+    /// True when the user stopped the test before the last packet.
+    @Published private(set) var wasAborted = false
     
     private var startTime: Date?
+    /// Identifies the current test: a loop left over from a stopped test must not touch the new one.
+    private var runID = UUID()
+
+    private func isCurrent(_ id: UUID) -> Bool {
+        isRunning && runID == id
+    }
     
     func startPing(host: String, type: PingType, packetCount: Int) async {
         // Status reset
+        let id = UUID()
+        runID = id
         isRunning = true
         results = []
         statistics = nil
         currentSequence = 0
+        self.host = nil
+        self.packetCount = packetCount
+        wasAborted = false
         statusMessage = "Solving..."
         
         // Verify DNS resolution
         let isResolved = await DNSResolver.isResolved(host: host)
-        
+        guard runID == id else { return }
+
         guard isResolved else {
             statusMessage = "Host not found: '\(host)'"
             isRunning = false
             return
         }
         
+        guard isCurrent(id) else { return }
+        self.host = host
         statusMessage = "Pinging \(type.rawValue)..."
         startTime = Date()
         
         // exec ping based on choosen ping type
         switch type {
         case .icmp:
-            await performICMPPing(host: host, count: packetCount)
+            await performICMPPing(host: host, count: packetCount, id: id)
         case .tcp:
-            await performTCPPing(host: host, count: packetCount)
+            await performTCPPing(host: host, count: packetCount, id: id)
         }
         
-        // Calcola statistiche finali
+        // Final statistics
+        guard runID == id else { return }
         calculateStatistics()
+        guard !wasAborted else { return }
         isRunning = false
         statusMessage = "Test completed"
     }
     
-    private func performICMPPing(host: String, count: Int) async {
+    private func performICMPPing(host: String, count: Int, id: UUID) async {
         for i in 1...count {
+            guard isCurrent(id) else { break }
             currentSequence = i
             statusMessage = "Sending ICMP packet \(i)/\(count)..."
             
@@ -105,6 +127,7 @@ class PingManager: ObservableObject {
                 error: success ? nil : "Timeout or host unreacheable"
             )
             
+            guard isCurrent(id) else { break }
             results.append(result)
             
             if i < count {
@@ -113,8 +136,9 @@ class PingManager: ObservableObject {
         }
     }
     
-    private func performTCPPing(host: String, count: Int) async {
+    private func performTCPPing(host: String, count: Int, id: UUID) async {
         for i in 1...count {
+            guard isCurrent(id) else { break }
             currentSequence = i
             statusMessage = "Sending TCP packet \(i)/\(count)..."
             
@@ -130,6 +154,7 @@ class PingManager: ObservableObject {
                 error: success ? nil : "TCP connection failed"
             )
             
+            guard isCurrent(id) else { break }
             results.append(result)
             
             // Pausa tra i ping
@@ -181,7 +206,16 @@ class PingManager: ObservableObject {
         }
     }
     
+    /// Statistics over the replies received so far, so the live card updates packet by packet.
+    var liveStatistics: PingStatistics {
+        Self.statistics(for: results)
+    }
+
     private func calculateStatistics() {
+        statistics = Self.statistics(for: results)
+    }
+
+    private static func statistics(for results: [PingResult]) -> PingStatistics {
         let totalPackets = results.count
         let successfulResults = results.filter { $0.success }
         let successfulPackets = successfulResults.count
@@ -193,7 +227,7 @@ class PingManager: ObservableObject {
         let maxTime = responseTimes.max()
         let avgTime = responseTimes.isEmpty ? nil : responseTimes.reduce(0, +) / Double(responseTimes.count)
         
-        statistics = PingStatistics(
+        return PingStatistics(
             totalPackets: totalPackets,
             successfulPackets: successfulPackets,
             lostPackets: lostPackets,
@@ -204,6 +238,8 @@ class PingManager: ObservableObject {
     }
     
     func stopPing() {
+        // The packet loops check isRunning and stop before the next packet.
+        wasAborted = true
         isRunning = false
         statusMessage = "Test aborted"
     }
