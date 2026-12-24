@@ -37,9 +37,13 @@
 
     <!-- DNS -->
     <string name="dns_hostname_label">Hostname</string>
-    <string name="dns_record_type">Record type</string>
     <string name="dns_no_records">No records found.</string>
-    <string name="dns_record_label">%1$s · %2$s · TTL %3$d</string>
+    <string name="dns_record_details">%1$s · TTL %2$d</string>
+    <string name="dns_copy_value">Copy value</string>
+    <plurals name="dns_records_count">
+        <item quantity="one">%d record</item>
+        <item quantity="other">%d records</item>
+    </plurals>
 
     <!-- WHOIS -->
     <string name="whois_query_label">Domain or IP address</string>

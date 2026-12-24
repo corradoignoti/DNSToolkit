@@ -2,24 +2,26 @@ package it.corradoignoti.dnstoolkit.dns
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -28,20 +30,24 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import it.corradoignoti.dnstoolkit.R
 import it.corradoignoti.dnstoolkit.ui.LookupState
+import it.corradoignoti.dnstoolkit.ui.components.AppCard
+import it.corradoignoti.dnstoolkit.ui.components.CopyIconButton
 import it.corradoignoti.dnstoolkit.ui.components.ErrorCard
-import it.corradoignoti.dnstoolkit.ui.components.QueryTextField
-import it.corradoignoti.dnstoolkit.ui.components.ResultRow
-import it.corradoignoti.dnstoolkit.util.copyToClipboard
+import it.corradoignoti.dnstoolkit.ui.components.FieldActionButton
+import it.corradoignoti.dnstoolkit.ui.components.SearchField
+import it.corradoignoti.dnstoolkit.ui.components.TagLabel
+import it.corradoignoti.dnstoolkit.ui.theme.mono
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DnsScreen(modifier: Modifier = Modifier, viewModel: DnsViewModel = viewModel()) {
     var host by rememberSaveable { mutableStateOf("") }
@@ -50,6 +56,7 @@ fun DnsScreen(modifier: Modifier = Modifier, viewModel: DnsViewModel = viewModel
     val focusManager = LocalFocusManager.current
 
     fun lookup() {
+        if (host.isBlank()) return
         focusManager.clearFocus()
         viewModel.lookup(host, recordType)
     }
@@ -58,85 +65,121 @@ fun DnsScreen(modifier: Modifier = Modifier, viewModel: DnsViewModel = viewModel
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+            .padding(horizontal = 20.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        QueryTextField(
+        SearchField(
             value = host,
             onValueChange = { host = it },
             label = stringResource(R.string.dns_hostname_label),
-            onSearch = ::lookup,
+            leadingIcon = painterResource(R.drawable.ic_globe),
+            onSubmit = ::lookup,
             onClear = {
                 host = ""
                 viewModel.clear()
             },
-        )
-
-        Text(
-            stringResource(R.string.dns_record_type),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-            DnsRecordType.entries.forEachIndexed { index, type ->
-                SegmentedButton(
-                    selected = type == recordType,
-                    onClick = { recordType = type },
-                    shape = SegmentedButtonDefaults.itemShape(index, DnsRecordType.entries.size),
-                    icon = {},
-                ) {
-                    Text(type.name, maxLines = 1)
-                }
-            }
+        ) {
+            FieldActionButton(
+                icon = rememberVectorPainter(Icons.Outlined.Search),
+                contentDescription = stringResource(R.string.action_lookup),
+                onClick = ::lookup,
+                enabled = host.isNotBlank(),
+            )
         }
 
-        Button(onClick = ::lookup, enabled = host.isNotBlank(), modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.action_lookup))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            DnsRecordType.entries.forEach { type ->
+                val selected = type == recordType
+                FilterChip(
+                    selected = selected,
+                    onClick = {
+                        recordType = type
+                        // Re-run the last lookup with the new type, as the chips act as a filter.
+                        if (state !is LookupState.Idle) lookup()
+                    },
+                    label = { Text(type.name, maxLines = 1) },
+                    leadingIcon = if (selected) {
+                        { Icon(Icons.Outlined.Check, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize)) }
+                    } else {
+                        null
+                    },
+                    shape = MaterialTheme.shapes.small,
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                        selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    ),
+                )
+            }
         }
 
         when (val current = state) {
             LookupState.Idle -> Unit
             LookupState.Loading -> LinearProgressIndicator(Modifier.fillMaxWidth())
             is LookupState.Failure -> ErrorCard(stringResource(R.string.error_with_message, current.message.orEmpty()))
-            is LookupState.Success -> DnsResultCard(current.value)
+            is LookupState.Success -> DnsResults(current.value)
         }
     }
 }
 
 @Composable
-private fun DnsResultCard(records: List<DnsRecord>) {
-    val context = LocalContext.current
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    stringResource(R.string.results),
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.weight(1f),
+private fun DnsResults(records: List<DnsRecord>) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
+            Text(stringResource(R.string.results), style = MaterialTheme.typography.titleMedium)
+            Spacer(Modifier.width(10.dp))
+            Text(
+                pluralStringResource(R.plurals.dns_records_count, records.size, records.size),
+                style = MaterialTheme.typography.bodySmall.mono(),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f),
+            )
+            if (records.isNotEmpty()) {
+                CopyIconButton(
+                    text = records.joinToString("\n") { "${it.name}\t${it.ttl}\t${it.type}\t${it.data}" },
+                    label = stringResource(R.string.action_copy_results),
+                    tint = MaterialTheme.colorScheme.primary,
                 )
-                if (records.isNotEmpty()) {
-                    val copyLabel = stringResource(R.string.action_copy_results)
-                    IconButton(onClick = {
-                        val text = records.joinToString("\n") { "${it.name}\t${it.ttl}\t${it.type}\t${it.data}" }
-                        copyToClipboard(context, copyLabel, text)
-                    }) {
-                        Icon(Icons.Outlined.ContentCopy, contentDescription = copyLabel)
-                    }
+            }
+        }
+        if (records.isEmpty()) {
+            AppCard { Text(stringResource(R.string.dns_no_records), style = MaterialTheme.typography.bodyLarge) }
+        }
+        records.forEach { RecordCard(it) }
+    }
+}
+
+@Composable
+private fun RecordCard(record: DnsRecord) {
+    val colors = MaterialTheme.colorScheme
+    // Aliases stand out in orange; the records actually asked for use the brand blue.
+    val (container, content) = if (record.type == "CNAME") {
+        colors.tertiaryContainer to colors.onTertiaryContainer
+    } else {
+        colors.primary to colors.onPrimary
+    }
+    AppCard(contentPadding = PaddingValues(start = 16.dp, end = 4.dp, top = 12.dp, bottom = 12.dp), shape = MaterialTheme.shapes.medium) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            TagLabel(
+                text = record.type,
+                containerColor = container,
+                contentColor = content,
+                monospace = true,
+                shape = MaterialTheme.shapes.extraSmall,
+                modifier = Modifier.width(64.dp),
+            )
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                SelectionContainer {
+                    Text(record.data, style = MaterialTheme.typography.bodyLarge.mono())
                 }
-            }
-            if (records.isEmpty()) {
                 Text(
-                    stringResource(R.string.dns_no_records),
-                    style = MaterialTheme.typography.bodyLarge,
-                    modifier = Modifier.padding(top = 8.dp),
+                    stringResource(R.string.dns_record_details, record.name, record.ttl),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSurfaceVariant,
                 )
             }
-            records.forEach { record ->
-                ResultRow(
-                    label = stringResource(R.string.dns_record_label, record.name, record.type, record.ttl),
-                    value = record.data,
-                )
-            }
+            CopyIconButton(text = record.data, label = stringResource(R.string.dns_copy_value))
         }
     }
 }
