@@ -12,7 +12,6 @@
     <string name="tab_trace_subtitle">ICMP traceroute · IPv4</string>
     <string name="tab_network_subtitle">Public IP, interfaces and subnets</string>
     <string name="action_about">About</string>
-    <string name="action_back">Back</string>
 
     <!-- About -->
     <string name="about_app_title">DNS &amp; Whois Toolkit</string>
@@ -128,21 +127,24 @@
     <string name="network_tool_netmask">Netmask</string>
 
     <!-- Netmask -->
-    <string name="netmask_input_label">IP address and mask</string>
-    <string name="netmask_input_placeholder">e.g. 192.168.1.15/24</string>
-    <string name="netmask_supported_formats">Formats: IP/prefix, IP/netmask, IP netmask, IP prefix</string>
+    <string name="netmask_input_label">IP address</string>
+    <string name="netmask_prefix_length">Prefix</string>
+    <string name="netmask_bits_title">32 bits</string>
+    <string name="netmask_bits_description">%1$d network bits, %2$d host bits</string>
+    <string name="netmask_network_bits">Network · %1$d bits</string>
+    <string name="netmask_host_bits">Host · %1$d bits</string>
+    <string name="netmask_network">Network</string>
+    <string name="netmask_wildcard">Wildcard</string>
+    <string name="netmask_first_host">First host</string>
+    <string name="netmask_last_host">Last host</string>
+    <string name="netmask_usable_hosts">Usable hosts</string>
+    <string name="netmask_supported_formats">Type an IP and set the prefix, or write IP/prefix, IP/netmask, IP netmask</string>
     <string name="action_clear">Clear</string>
-    <string name="netmask_calculate">Calculate</string>
     <string name="results">Results</string>
-    <string name="netmask_network_address">Network address</string>
     <string name="netmask_subnet_mask">Subnet mask</string>
-    <string name="netmask_cidr_from_mask">CIDR notation (from netmask)</string>
     <string name="netmask_broadcast_address">Broadcast address</string>
-    <string name="netmask_usable_range">Usable host range</string>
-    <string name="netmask_ip_class">IP class</string>
-    <string name="netmask_range">%1$s - %2$s</string>
-    <string name="netmask_range_single_host">%1$s (single host /32)</string>
-    <string name="netmask_range_point_to_point">%1$s - %2$s (point-to-point /31)</string>
+    <string name="netmask_range_single_host">%1$s · single host</string>
+    <string name="netmask_range_point_to_point">%1$s · point-to-point</string>
     <string name="netmask_error_format">Invalid input format. Use IP/prefix or IP/netmask.</string>
     <string name="netmask_error_ipv4">Invalid IPv4 address.</string>
     <string name="netmask_error_prefix">Invalid prefix. Expected a value between 0 and 32.</string>

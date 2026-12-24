@@ -1,141 +1,227 @@
 package it.corradoignoti.dnstoolkit.network.netmask
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Clear
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material.icons.outlined.Lan
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import it.corradoignoti.dnstoolkit.R
-import it.corradoignoti.dnstoolkit.ui.components.ResultRow
+import it.corradoignoti.dnstoolkit.ui.components.AppCard
+import it.corradoignoti.dnstoolkit.ui.components.ErrorCard
+import it.corradoignoti.dnstoolkit.ui.components.PillStepper
+import it.corradoignoti.dnstoolkit.ui.components.SearchField
+import it.corradoignoti.dnstoolkit.ui.components.TagLabel
+import it.corradoignoti.dnstoolkit.ui.theme.BrandOrange
+import it.corradoignoti.dnstoolkit.ui.theme.mono
 
+/**
+ * Live subnet calculator: an IP plus the prefix stepper, or a full "IP/prefix", "IP/netmask"
+ * or "IP netmask" typed in the field (then the stepper rewrites the mask part).
+ */
 @Composable
 fun NetmaskScreen(modifier: Modifier = Modifier) {
     var input by rememberSaveable { mutableStateOf("") }
-    // The last submitted input; the result is derived from it so it survives configuration changes.
-    var submittedInput by rememberSaveable { mutableStateOf<String?>(null) }
+    var prefix by rememberSaveable { mutableIntStateOf(24) }
     val focusManager = LocalFocusManager.current
 
-    val outcome: Result<NetmaskResult>? = remember(submittedInput) {
-        submittedInput?.let { runCatching { NetmaskCalculator.calculate(it) } }
+    val trimmed = input.trim()
+    val ipPart = trimmed.split('/', ' ', '\t').first()
+    val hasMask = trimmed.length > ipPart.length
+    val outcome: Result<NetmaskResult>? = remember(trimmed, prefix) {
+        if (trimmed.isEmpty()) null else runCatching { NetmaskCalculator.calculate(if (hasMask) trimmed else "$trimmed/$prefix") }
     }
-
-    fun calculate() {
-        focusManager.clearFocus()
-        submittedInput = input
-    }
+    val result = outcome?.getOrNull()
 
     Column(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+            .padding(horizontal = 20.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        OutlinedTextField(
-            value = input,
-            onValueChange = { input = it },
-            modifier = Modifier.fillMaxWidth(),
-            label = { Text(stringResource(R.string.netmask_input_label)) },
-            placeholder = { Text(stringResource(R.string.netmask_input_placeholder)) },
-            supportingText = { Text(stringResource(R.string.netmask_supported_formats)) },
-            trailingIcon = {
-                if (input.isNotEmpty()) {
-                    IconButton(onClick = {
-                        input = ""
-                        submittedInput = null
-                    }) {
-                        Icon(Icons.Outlined.Clear, contentDescription = stringResource(R.string.action_clear))
-                    }
-                }
-            },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(
-                autoCorrectEnabled = false,
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            SearchField(
+                value = input,
+                onValueChange = { input = it },
+                label = stringResource(R.string.netmask_input_label),
+                leadingIcon = rememberVectorPainter(Icons.Outlined.Lan),
+                onSubmit = { focusManager.clearFocus() },
                 keyboardType = KeyboardType.Ascii,
                 imeAction = ImeAction.Done,
-            ),
-            keyboardActions = KeyboardActions(onDone = { if (input.isNotBlank()) calculate() }),
-        )
-
-        Button(
-            onClick = ::calculate,
-            enabled = input.isNotBlank(),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Text(stringResource(R.string.netmask_calculate))
+                onClear = { input = "" },
+                modifier = Modifier.weight(1f),
+            )
+            PillStepper(
+                value = result?.prefixLength ?: prefix,
+                range = 0..32,
+                onValueChange = { newPrefix ->
+                    prefix = newPrefix
+                    // A typed mask would override the stepper: rewrite it as the new prefix.
+                    if (hasMask) input = "$ipPart/$newPrefix"
+                },
+                label = stringResource(R.string.netmask_prefix_length),
+                valueText = "/${result?.prefixLength ?: prefix}",
+                showLabel = false,
+            )
         }
+        Text(
+            stringResource(R.string.netmask_supported_formats),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 4.dp),
+        )
 
         outcome?.onFailure { error ->
             val messageRes = (error as? NetmaskException)?.error?.messageRes ?: R.string.netmask_error_format
-            Card(
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.errorContainer,
-                    contentColor = MaterialTheme.colorScheme.onErrorContainer,
-                ),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(stringResource(messageRes), modifier = Modifier.padding(16.dp))
-            }
+            ErrorCard(stringResource(messageRes))
         }
-
-        outcome?.onSuccess { result -> NetmaskResultCard(result) }
+        result?.let {
+            BitsCard(it.prefixLength)
+            ResultCard(it)
+        }
     }
 }
 
+/** The 32 address bits, in four octets: network bits in blue, host bits in orange. */
 @Composable
-private fun NetmaskResultCard(result: NetmaskResult) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp)) {
+private fun BitsCard(prefix: Int) {
+    val colors = MaterialTheme.colorScheme
+    val description = stringResource(R.string.netmask_bits_description, prefix, 32 - prefix)
+    AppCard {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.netmask_bits_title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
             Text(
-                text = stringResource(R.string.results),
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(bottom = 4.dp),
+                (0 until 4).joinToString(".") { octet -> (0 until 8).joinToString("") { bit -> if (octet * 8 + bit < prefix) "1" else "0" } },
+                style = MaterialTheme.typography.labelSmall.mono(),
+                color = colors.onSurfaceVariant,
+                maxLines = 1,
             )
-            ResultRow(stringResource(R.string.netmask_network_address), result.networkAddress)
-            ResultRow(stringResource(R.string.netmask_subnet_mask), result.subnetMask)
-            result.providedMaskPrefix?.let {
-                ResultRow(stringResource(R.string.netmask_cidr_from_mask), "/$it")
+        }
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier
+                .padding(vertical = 12.dp)
+                .clearAndSetSemantics { contentDescription = description },
+        ) {
+            repeat(4) { octet ->
+                Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                    repeat(8) { bit ->
+                        val network = octet * 8 + bit < prefix
+                        Box(
+                            Modifier
+                                .weight(1f)
+                                .height(26.dp)
+                                .background(if (network) colors.primary else BrandOrange, MaterialTheme.shapes.extraSmall),
+                        )
+                    }
+                }
             }
-            ResultRow(stringResource(R.string.netmask_broadcast_address), result.broadcastAddress)
-            ResultRow(stringResource(R.string.netmask_usable_range), hostRangeText(result))
-            ResultRow(stringResource(R.string.netmask_ip_class), ipClassText(result))
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Legend(colors.primary, stringResource(R.string.netmask_network_bits, prefix))
+            Legend(BrandOrange, stringResource(R.string.netmask_host_bits, 32 - prefix))
         }
     }
 }
 
 @Composable
-private fun hostRangeText(result: NetmaskResult): String = when (result.hostRangeKind) {
-    HostRangeKind.SingleHost -> stringResource(R.string.netmask_range_single_host, result.firstUsableHost)
-    HostRangeKind.PointToPoint ->
-        stringResource(R.string.netmask_range_point_to_point, result.firstUsableHost, result.lastUsableHost)
-    HostRangeKind.Normal -> stringResource(R.string.netmask_range, result.firstUsableHost, result.lastUsableHost)
+private fun Legend(color: Color, text: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(10.dp).background(color, MaterialTheme.shapes.extraSmall))
+        Spacer(Modifier.width(6.dp))
+        Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun ResultCard(result: NetmaskResult) {
+    val colors = MaterialTheme.colorScheme
+    AppCard {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 14.dp)) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.netmask_network), style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
+                SelectionContainer {
+                    Text(
+                        "${result.networkAddress}/${result.prefixLength}",
+                        style = MaterialTheme.typography.headlineSmall.mono(FontWeight.SemiBold),
+                    )
+                }
+            }
+            TagLabel(ipClassText(result), containerColor = colors.primaryContainer, contentColor = colors.onPrimaryContainer)
+        }
+        HorizontalDivider(color = colors.outlineVariant)
+        val cells = listOf(
+            R.string.netmask_subnet_mask to result.subnetMask,
+            R.string.netmask_wildcard to result.wildcardMask,
+            R.string.netmask_first_host to result.firstUsableHost,
+            R.string.netmask_last_host to result.lastUsableHost,
+            R.string.netmask_broadcast_address to result.broadcastAddress,
+            R.string.netmask_usable_hosts to usableHostsText(result),
+        )
+        Column(Modifier.padding(top = 14.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            cells.chunked(2).forEach { pair ->
+                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    pair.forEach { (labelRes, value) -> ResultCell(labelRes, value, Modifier.weight(1f)) }
+                }
+            }
+        }
+    }
+}
+
+/** Host count, labelled for the /31 (RFC 3021) and /32 special cases. */
+@Composable
+private fun usableHostsText(result: NetmaskResult): String {
+    val count = "%,d".format(result.usableHosts)
+    return when (result.hostRangeKind) {
+        HostRangeKind.SingleHost -> stringResource(R.string.netmask_range_single_host, count)
+        HostRangeKind.PointToPoint -> stringResource(R.string.netmask_range_point_to_point, count)
+        HostRangeKind.Normal -> count
+    }
+}
+
+@Composable
+private fun ResultCell(@StringRes labelRes: Int, value: String, modifier: Modifier = Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(stringResource(labelRes), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        SelectionContainer {
+            Text(value, style = MaterialTheme.typography.bodyLarge.mono())
+        }
+    }
 }
 
 @Composable

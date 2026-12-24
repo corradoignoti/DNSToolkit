@@ -28,6 +28,17 @@ class NetmaskCalculatorTest {
         assertEquals(HostRangeKind.Normal, r.hostRangeKind)
         assertEquals(IpClass.C, r.ipClass)
         assertEquals(AddressScope.Private, r.scope)
+        assertEquals(24, r.prefixLength)
+        assertEquals("0.0.0.255", r.wildcardMask)
+        assertEquals(254L, r.usableHosts)
+    }
+
+    @Test
+    fun usableHostsAtTheEdges() {
+        assertEquals(1L, NetmaskCalculator.calculate("10.0.0.1/32").usableHosts)
+        assertEquals(2L, NetmaskCalculator.calculate("10.0.0.1/31").usableHosts)
+        assertEquals(4_294_967_294L, NetmaskCalculator.calculate("10.0.0.1/0").usableHosts)
+        assertEquals(16, NetmaskCalculator.calculate("10.1.2.3 255.255.0.0").prefixLength)
     }
 
     @Test

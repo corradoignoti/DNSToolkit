@@ -14,13 +14,19 @@ enum class HostRangeKind { Normal, SingleHost, PointToPoint }
 
 data class NetmaskResult(
     val networkAddress: String,
+    /** Prefix length in use, whether given as a prefix or derived from a dotted netmask. */
+    val prefixLength: Int,
     val subnetMask: String,
+    /** Inverse of the subnet mask (Cisco ACL style). */
+    val wildcardMask: String,
     /** Prefix derived from a dotted netmask; null when the input already used a prefix. */
     val providedMaskPrefix: Int?,
     val broadcastAddress: String,
     val firstUsableHost: String,
     val lastUsableHost: String,
     val hostRangeKind: HostRangeKind,
+    /** Addresses usable by hosts: 2^(32-prefix) - 2, except /31 (2, point-to-point) and /32 (1). */
+    val usableHosts: Long,
     val ipClass: IpClass,
     val scope: AddressScope,
 )
@@ -59,12 +65,19 @@ object NetmaskCalculator {
 
         return NetmaskResult(
             networkAddress = Ipv4.format(network),
+            prefixLength = prefix,
             subnetMask = Ipv4.format(mask),
+            wildcardMask = Ipv4.format(mask.inv()),
             providedMaskPrefix = providedMaskPrefix,
             broadcastAddress = Ipv4.format(broadcast),
             firstUsableHost = Ipv4.format(first),
             lastUsableHost = Ipv4.format(last),
             hostRangeKind = kind,
+            usableHosts = when (prefix) {
+                32 -> 1L
+                31 -> 2L
+                else -> (1L shl (32 - prefix)) - 2
+            },
             ipClass = classify(ip),
             scope = scope(ip),
         )
