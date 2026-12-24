@@ -63,6 +63,8 @@ struct NetMaskView: View {
                 }
 
                 if let result {
+                    NetmaskBitsCard(prefix: result.prefix)
+
                     VStack(alignment: .leading, spacing: 12) {
                         Text("Results")
                             .font(.headline)
@@ -119,7 +121,75 @@ private struct NetmaskResultRow: View {
     }
 }
 
+/// The 32 address bits in four octets: network bits in the accent color, host bits in orange.
+private struct NetmaskBitsCard: View {
+    let prefix: Int
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("32 bits")
+                    .font(.headline)
+                Spacer(minLength: 8)
+                Text(binaryMask)
+                    .font(.system(.caption2, design: .monospaced))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+            }
+
+            HStack(spacing: 6) {
+                ForEach(0..<4, id: \.self) { octet in
+                    HStack(spacing: 2) {
+                        ForEach(0..<8, id: \.self) { bit in
+                            RoundedRectangle(cornerRadius: 4, style: .continuous)
+                                .fill(octet * 8 + bit < prefix ? Color.accentColor : Color.orange)
+                                .frame(height: 26)
+                        }
+                    }
+                }
+            }
+            .accessibilityHidden(true)
+
+            HStack(spacing: 16) {
+                legend(color: .accentColor, text: "Network · \(Self.bits(prefix))")
+                legend(color: .orange, text: "Host · \(Self.bits(32 - prefix))")
+            }
+        }
+        .padding()
+        .glass(.regular)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("32 bits")
+        .accessibilityValue("Network \(Self.bits(prefix)), host \(Self.bits(32 - prefix))")
+    }
+
+    private static func bits(_ count: Int) -> String {
+        count == 1 ? "1 bit" : "\(count) bits"
+    }
+
+    /// The subnet mask in binary, one group per octet ("11111111.11111111.11111111.00000000").
+    private var binaryMask: String {
+        (0..<4).map { octet in
+            String((0..<8).map { bit in octet * 8 + bit < prefix ? "1" : "0" })
+        }
+        .joined(separator: ".")
+    }
+
+    private func legend(color: Color, text: String) -> some View {
+        HStack(spacing: 6) {
+            Circle()
+                .fill(color)
+                .frame(width: 10, height: 10)
+            Text(text)
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        }
+    }
+}
+
 private struct NetmaskCalculation {
+    /// Prefix length in use, whether typed as a prefix or derived from a netmask.
+    let prefix: Int
     let networkAddress: String
     let subnetMask: String
     let providedMaskCIDR: String?
@@ -175,6 +245,7 @@ private enum NetmaskCalculator {
         let broadcast = network | ~mask
 
         return NetmaskCalculation(
+            prefix: prefix,
             networkAddress: formatIPv4(network),
             subnetMask: formatIPv4(mask),
             providedMaskCIDR: providedMaskCIDR,
