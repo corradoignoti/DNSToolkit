@@ -159,6 +159,12 @@
 
     <!-- LAN -->
     <string name="lan_empty">Found no interfaces</string>
+    <plurals name="lan_interfaces_count">
+        <item quantity="one">%d interface</item>
+        <item quantity="other">%d interfaces</item>
+    </plurals>
+    <string name="lan_pull_to_refresh">pull down to refresh</string>
+    <string name="lan_copy_address">Copy address</string>
     <string name="lan_active">Active</string>
     <string name="lan_subnet_mask">Subnet mask</string>
     <string name="lan_type_wifi">Wi-Fi</string>
