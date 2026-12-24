@@ -5,11 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -22,6 +17,7 @@ import it.corradoignoti.dnstoolkit.R
 import it.corradoignoti.dnstoolkit.network.lan.LanScreen
 import it.corradoignoti.dnstoolkit.network.myip.MyIpScreen
 import it.corradoignoti.dnstoolkit.network.netmask.NetmaskScreen
+import it.corradoignoti.dnstoolkit.ui.components.PillTabs
 
 /** Tools grouped under the Network tab, in the same order as on iOS. */
 enum class NetworkTool(@param:StringRes val labelRes: Int) {
@@ -30,27 +26,19 @@ enum class NetworkTool(@param:StringRes val labelRes: Int) {
     Netmask(R.string.network_tool_netmask),
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NetworkScreen(modifier: Modifier = Modifier) {
     var selectedTool by rememberSaveable { mutableStateOf(NetworkTool.MyIp) }
 
     Column(modifier = modifier.fillMaxSize()) {
-        SingleChoiceSegmentedButtonRow(
+        PillTabs(
+            options = NetworkTool.entries.map { stringResource(it.labelRes) },
+            selectedIndex = selectedTool.ordinal,
+            onSelect = { selectedTool = NetworkTool.entries[it] },
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-        ) {
-            NetworkTool.entries.forEachIndexed { index, tool ->
-                SegmentedButton(
-                    selected = tool == selectedTool,
-                    onClick = { selectedTool = tool },
-                    shape = SegmentedButtonDefaults.itemShape(index = index, count = NetworkTool.entries.size),
-                ) {
-                    Text(stringResource(tool.labelRes))
-                }
-            }
-        }
+                .padding(horizontal = 20.dp, vertical = 8.dp),
+        )
 
         val contentModifier = Modifier.weight(1f)
         when (selectedTool) {

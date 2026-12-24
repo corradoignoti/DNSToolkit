@@ -63,7 +63,6 @@
 
     <!-- My IP -->
     <string name="myip_refresh">Refresh IP info</string>
-    <string name="myip_ip_address">IP address</string>
     <string name="myip_copy_ip">Copy IP address</string>
     <string name="myip_user_agent">User agent</string>
     <string name="myip_port">Port</string>
@@ -79,6 +78,11 @@
     <string name="myip_open_in_maps">Open in Maps</string>
     <string name="myip_source_ifconfig">Info provided by ifconfig.me</string>
     <string name="myip_source_ipinfo">Location provided by ipinfo.io</string>
+    <string name="myip_your_ipv4">Your public IPv4</string>
+    <string name="myip_your_ipv6">Your public IPv6</string>
+    <string name="myip_copy">Copy</string>
+    <string name="myip_section_location">Location</string>
+    <string name="myip_section_request">Request</string>
 
     <!-- Ping and Trace (shared) -->
     <string name="host_or_ip_label">Hostname or IP</string>
