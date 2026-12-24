@@ -25,6 +25,25 @@
     <string name="whois_query_label">Domain or IP address</string>
     <string name="whois_lookup">Lookup WHOIS</string>
 
+    <!-- My IP -->
+    <string name="myip_refresh">Refresh IP info</string>
+    <string name="myip_ip_address">IP address</string>
+    <string name="myip_copy_ip">Copy IP address</string>
+    <string name="myip_user_agent">User agent</string>
+    <string name="myip_port">Port</string>
+    <string name="myip_method">Method</string>
+    <string name="myip_encoding">Encoding</string>
+    <string name="myip_via">Via</string>
+    <string name="myip_forwarded">Forwarded</string>
+    <string name="myip_language">Language</string>
+    <string name="myip_location">Location</string>
+    <string name="myip_organization">Organization</string>
+    <string name="myip_postal_code">Postal code</string>
+    <string name="myip_timezone">Timezone</string>
+    <string name="myip_open_in_maps">Open in Maps</string>
+    <string name="myip_source_ifconfig">Info provided by ifconfig.me</string>
+    <string name="myip_source_ipinfo">Location provided by ipinfo.io</string>
+
     <!-- Network tab -->
     <string name="network_tool_my_ip">My IP</string>
     <string name="network_tool_lan">LAN</string>

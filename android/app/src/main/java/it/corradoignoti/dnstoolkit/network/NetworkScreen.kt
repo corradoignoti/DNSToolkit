@@ -18,9 +18,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import it.corradoignoti.dnstoolkit.PlaceholderScreen
 import it.corradoignoti.dnstoolkit.R
 import it.corradoignoti.dnstoolkit.network.lan.LanScreen
+import it.corradoignoti.dnstoolkit.network.myip.MyIpScreen
 import it.corradoignoti.dnstoolkit.network.netmask.NetmaskScreen
 
 /** Tools grouped under the Network tab, in the same order as on iOS. */
@@ -54,8 +54,7 @@ fun NetworkScreen(modifier: Modifier = Modifier) {
 
         val contentModifier = Modifier.weight(1f)
         when (selectedTool) {
-            // TODO: My IP is ported in a later step.
-            NetworkTool.MyIp -> PlaceholderScreen(contentModifier)
+            NetworkTool.MyIp -> MyIpScreen(contentModifier)
             NetworkTool.Lan -> LanScreen(contentModifier)
             NetworkTool.Netmask -> NetmaskScreen(contentModifier)
         }
