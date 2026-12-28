@@ -8,10 +8,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- iOS: WHOIS summary card (registrar or organization, address range, country, dates, name servers) parsed from the response, with the server that answered ("Answered by") and the raw response in a collapsible card with copy.
+- iOS: Ping live card with status, average latency, a per-packet latency bar chart and min/max/loss, updated packet by packet.
+- iOS: Netmask "32 bits" card showing network and host bits, with the mask in binary.
+- Android: native Android app in `android/` (Kotlin, Jetpack Compose, Material 3), version 1.5.0, with the same DNS, WHOIS, Ping, Trace and Network (My IP, LAN, Netmask) tools and About screen as the iOS app.
+- Android: real ICMP echo requests in Ping (unprivileged ping socket, TCP fallback) and ICMP traceroute on Android 12+.
+- Android: adaptive launcher icon with themed (monochrome) layer, ported from the iOS icon design.
+- Android: WHOIS summary card (registrar or organization, network range, country, dates, name servers) parsed from the raw response, which stays available in a collapsible panel together with the server that answered.
+- Android: Netmask now shows a 32-bit network/host map, the wildcard mask and the number of usable hosts.
 - New `NetMaskView` to calculate network parameters (subnet mask, network class, binary representation, host counts, etc.) from a given IP address.
 - `NetMaskView` now displays the subnet mask in CIDR notation when applicable.
 
+### Changed
+- Android: redesigned look and feel: fixed blue/orange brand palette in place of dynamic color, rounded cards, pill search fields with inline actions, custom tab icons and JetBrains Mono for technical values. Ping shows a live card with a latency bar chart, Trace a hop timeline, My IP a hero card with Copy and Open in Maps; Netmask calculates live from an IP plus a prefix stepper.
+- Repository restructured as a monorepo: the iOS app moved to `ios/`, making room for the Android app in `android/`.
+- New app icon ("hops and signal"): three linked hops leading to a destination node emitting signal waves, replacing the globe/cursor icon with embedded text. Provided in light, dark and tinted appearances.
+
 ### Fixed
+- iOS: Stop in Ping now ends the test; previously the remaining packets were still sent and the test ended as completed.
 - Fixed a scroll layout bug in `MyIPView` where content was cut off by the tab bar.
 
 ## [1.2.0] - 2026-07-20

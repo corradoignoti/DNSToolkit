@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+    <!-- Glyph from Design/AppIcon/render_icon.swift (1024 grid), scaled into the adaptive icon safe zone. -->
+    <group android:pivotX="512" android:pivotY="512" android:scaleX="0.72" android:scaleY="0.72">
+        <path android:pathData="M165,804 L325,654 L485,724 L635,444" android:strokeColor="#FFFFFF" android:strokeAlpha="0.55"
+            android:strokeWidth="30" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M635,294 A150,150 0 0,1 785,444" android:strokeColor="#FFFFFF" android:strokeWidth="42" android:strokeLineCap="round" />
+        <path android:pathData="M635,194 A250,250 0 0,1 885,444" android:strokeColor="#FFFFFF" android:strokeAlpha="0.5"
+            android:strokeWidth="42" android:strokeLineCap="round" />
+        <path android:pathData="M117,804 a48,48 0 1,0 96,0 a48,48 0 1,0 -96,0 Z M277,654 a48,48 0 1,0 96,0 a48,48 0 1,0 -96,0 Z M437,724 a48,48 0 1,0 96,0 a48,48 0 1,0 -96,0 Z" android:fillColor="#FFFFFF" />
+        <path android:pathData="M565,444 a70,70 0 1,0 140,0 a70,70 0 1,0 -140,0 Z" android:fillColor="#FF9F0A" />
+    </group>
+</vector>

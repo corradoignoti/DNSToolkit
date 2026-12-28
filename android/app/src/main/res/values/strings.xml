@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DNS Toolkit</string>
+    <string name="tab_dns">DNS</string>
+    <string name="tab_whois">WHOIS</string>
+    <string name="tab_ping">Ping</string>
+    <string name="tab_trace">Trace</string>
+    <string name="tab_network">Network</string>
+    <string name="tab_dns_subtitle">Cloudflare DNS over HTTPS</string>
+    <string name="tab_whois_subtitle">Domains and IP addresses, port 43</string>
+    <string name="tab_ping_subtitle">ICMP echo, or TCP on port 80</string>
+    <string name="tab_trace_subtitle">ICMP traceroute · IPv4</string>
+    <string name="tab_network_subtitle">Public IP, interfaces and subnets</string>
+    <string name="action_about">About</string>
+
+    <!-- About -->
+    <string name="about_app_title">DNS &amp; Whois Toolkit</string>
+    <string name="about_version">Version %1$s (%2$d)</string>
+    <string name="about_open_source">Open Source</string>
+    <string name="about_mit_license">This app is developed under the MIT License.</string>
+    <string name="about_view_source">View source code on GitHub</string>
+    <string name="about_services">Services &amp; APIs</string>
+    <string name="about_services_intro">This app uses the following services and APIs:</string>
+    <string name="about_service_ifconfig">Gives info about your public IP</string>
+    <string name="about_service_ipinfo">Gives the location of your public IP</string>
+    <string name="about_service_cloudflare">1.1.1.1 DNS over HTTPS</string>
+    <string name="about_service_whois">whois.nic.* and regional registries</string>
+    <string name="about_made_by">Made with ❤️ by Corrado Ignoti</string>
+    <string name="about_licensed">Licensed under MIT License</string>
+
+    <!-- Shared -->
+    <string name="action_lookup">Lookup</string>
+    <string name="action_copy_results">Copy results</string>
+    <string name="copied_to_clipboard">Copied to clipboard</string>
+    <string name="error_with_message">Error: %1$s</string>
+
+    <!-- DNS -->
+    <string name="dns_hostname_label">Hostname</string>
+    <string name="dns_no_records">No records found.</string>
+    <string name="dns_record_details">%1$s · TTL %2$d</string>
+    <string name="dns_copy_value">Copy value</string>
+    <plurals name="dns_records_count">
+        <item quantity="one">%d record</item>
+        <item quantity="other">%d records</item>
+    </plurals>
+
+    <!-- WHOIS -->
+    <string name="whois_query_label">Domain or IP address</string>
+    <string name="whois_lookup">Lookup WHOIS</string>
+    <string name="whois_server">Answered by</string>
+    <string name="whois_raw_response">Raw response</string>
+    <string name="whois_copy_response">Copy response</string>
+    <string name="whois_no_summary">No known fields found: see the raw response.</string>
+    <string name="whois_field_registrar">Registrar</string>
+    <string name="whois_field_organization">Organization</string>
+    <string name="whois_field_net_range">Address range</string>
+    <string name="whois_field_country">Country</string>
+    <string name="whois_field_created">Created</string>
+    <string name="whois_field_updated">Updated</string>
+    <string name="whois_field_expires">Expires</string>
+    <string name="whois_field_name_servers">Name servers</string>
+
+    <!-- My IP -->
+    <string name="myip_refresh">Refresh IP info</string>
+    <string name="myip_copy_ip">Copy IP address</string>
+    <string name="myip_user_agent">User agent</string>
+    <string name="myip_port">Port</string>
+    <string name="myip_method">Method</string>
+    <string name="myip_encoding">Encoding</string>
+    <string name="myip_via">Via</string>
+    <string name="myip_forwarded">Forwarded</string>
+    <string name="myip_language">Language</string>
+    <string name="myip_location">Location</string>
+    <string name="myip_organization">Organization</string>
+    <string name="myip_postal_code">Postal code</string>
+    <string name="myip_timezone">Timezone</string>
+    <string name="myip_open_in_maps">Open in Maps</string>
+    <string name="myip_source_ifconfig">Info provided by ifconfig.me</string>
+    <string name="myip_source_ipinfo">Location provided by ipinfo.io</string>
+    <string name="myip_your_ipv4">Your public IPv4</string>
+    <string name="myip_your_ipv6">Your public IPv6</string>
+    <string name="myip_copy">Copy</string>
+    <string name="myip_section_location">Location</string>
+    <string name="myip_section_request">Request</string>
+
+    <!-- Ping and Trace (shared) -->
+    <string name="host_or_ip_label">Hostname or IP</string>
+    <string name="action_start">Start</string>
+    <string name="action_stop">Stop</string>
+    <string name="status_resolving">Resolving %1$s…</string>
+    <string name="status_host_not_found">Host not found: \'%1$s\'</string>
+    <string name="timeout">Timeout</string>
+
+    <!-- Ping -->
+    <string name="ping_packets">Packets</string>
+    <string name="ping_icmp_unavailable">ICMP is not available on this device: TCP (port 80) was used instead.</string>
+    <string name="ping_stat_loss">Loss</string>
+    <string name="ping_stat_min">Min</string>
+    <string name="ping_stat_max">Max</string>
+    <string name="ping_live_running">Running</string>
+    <string name="ping_live_completed">Completed</string>
+    <string name="ping_live_aborted">Stopped</string>
+    <string name="ping_live_progress">%1$s · %2$d/%3$d</string>
+    <string name="ping_average_unit">ms average</string>
+    <string name="ping_reply_from">%1$s reply · %2$s</string>
+    <string name="ping_latency_chart">Latency of each packet</string>
+
+    <!-- Trace -->
+    <string name="trace_requires_android_12">Traceroute requires Android 12 or later.</string>
+    <string name="trace_max_hops">Max hops</string>
+    <string name="trace_probes_per_hop">Probes/hop</string>
+    <string name="trace_status_tracing">Tracing route to %1$s (max %2$d hops)</string>
+    <plurals name="trace_hops">
+        <item quantity="one">%d hop</item>
+        <item quantity="other">%d hops</item>
+    </plurals>
+    <string name="trace_status_reached">Trace complete: reached %1$s</string>
+    <string name="trace_status_not_reached">Trace finished: destination not reached</string>
+    <string name="trace_status_no_response">No response: unable to trace route</string>
+    <string name="trace_status_aborted">Trace aborted</string>
+    <string name="trace_destination">Destination</string>
+    <string name="trace_no_reply">No reply</string>
+
+    <!-- Network tab -->
+    <string name="network_tool_my_ip">My IP</string>
+    <string name="network_tool_lan">LAN</string>
+    <string name="network_tool_netmask">Netmask</string>
+
+    <!-- Netmask -->
+    <string name="netmask_input_label">IP address</string>
+    <string name="netmask_prefix_length">Prefix</string>
+    <string name="netmask_bits_title">32 bits</string>
+    <plurals name="netmask_network_bits_description">
+        <item quantity="one">%d network bit</item>
+        <item quantity="other">%d network bits</item>
+    </plurals>
+    <plurals name="netmask_host_bits_description">
+        <item quantity="one">%d host bit</item>
+        <item quantity="other">%d host bits</item>
+    </plurals>
+    <plurals name="netmask_network_bits">
+        <item quantity="one">Network · %d bit</item>
+        <item quantity="other">Network · %d bits</item>
+    </plurals>
+    <plurals name="netmask_host_bits">
+        <item quantity="one">Host · %d bit</item>
+        <item quantity="other">Host · %d bits</item>
+    </plurals>
+    <string name="netmask_network">Network</string>
+    <string name="netmask_wildcard">Wildcard</string>
+    <string name="netmask_first_host">First host</string>
+    <string name="netmask_last_host">Last host</string>
+    <string name="netmask_usable_hosts">Usable hosts</string>
+    <string name="netmask_supported_formats">Type an IP and set the prefix, or write IP/prefix, IP/netmask, IP netmask</string>
+    <string name="action_clear">Clear</string>
+    <string name="results">Results</string>
+    <string name="netmask_subnet_mask">Subnet mask</string>
+    <string name="netmask_broadcast_address">Broadcast address</string>
+    <string name="netmask_range_single_host">%1$s · single host</string>
+    <string name="netmask_range_point_to_point">%1$s · point-to-point</string>
+    <string name="netmask_error_format">Invalid input format. Use IP/prefix or IP/netmask.</string>
+    <string name="netmask_error_ipv4">Invalid IPv4 address.</string>
+    <string name="netmask_error_prefix">Invalid prefix. Expected a value between 0 and 32.</string>
+    <string name="netmask_error_mask">Invalid netmask. It must be a contiguous IPv4 mask.</string>
+    <string name="ip_class_a">Class A</string>
+    <string name="ip_class_a_loopback">Class A (Loopback)</string>
+    <string name="ip_class_b">Class B</string>
+    <string name="ip_class_c">Class C</string>
+    <string name="ip_class_d">Class D (Multicast)</string>
+    <string name="ip_class_e">Class E (Experimental)</string>
+    <string name="ip_class_special">Special/Reserved</string>
+    <string name="ip_scope_private">%1$s - Private</string>
+    <string name="ip_scope_link_local">%1$s - Link-local</string>
+
+    <!-- LAN -->
+    <string name="lan_empty">Found no interfaces</string>
+    <plurals name="lan_interfaces_count">
+        <item quantity="one">%d interface</item>
+        <item quantity="other">%d interfaces</item>
+    </plurals>
+    <string name="lan_pull_to_refresh">pull down to refresh</string>
+    <string name="lan_copy_address">Copy address</string>
+    <string name="lan_active">Active</string>
+    <string name="lan_subnet_mask">Subnet mask</string>
+    <string name="lan_type_wifi">Wi-Fi</string>
+    <string name="lan_type_cellular">Cellular</string>
+    <string name="lan_type_ethernet">Ethernet</string>
+    <string name="lan_type_vpn">VPN</string>
+    <string name="lan_type_loopback">Loopback</string>
+    <string name="lan_type_other">Other</string>
+</resources>
